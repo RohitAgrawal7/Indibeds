@@ -2,45 +2,105 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useCatalog } from "@/components/catalog-provider";
 import { searchProducts } from "@/lib/catalog";
 import {
-  exploreCategories,
+  collectionGroups,
   exploreCollections,
   moreNav,
+  navTagLabel,
   shopNav,
   simpleNav,
+  type NavIconId,
+  type NavLink,
+  type NavTagKind,
 } from "@/lib/site";
 import {
   IconBag,
+  IconBedspread,
   IconChevron,
   IconClose,
+  IconComforter,
+  IconCushion,
+  IconDoubleDohar,
+  IconEthnicSheet,
+  IconHeart,
   IconMenu,
   IconMoon,
+  IconPillow,
+  IconPrintSheet,
   IconSearch,
+  IconSingleDohar,
+  IconSolidSheet,
   IconSun,
   IconUser,
 } from "@/components/icons";
 import { toggleTheme, useStore } from "@/components/store";
+import { useWishlist } from "@/lib/wishlist";
 import { cn } from "@/lib/cn";
 
-type NavLink = { href: string; label: string };
+const collectionIcons: Record<NavIconId, ComponentType<{ className?: string }>> = {
+  "solid-sheet": IconSolidSheet,
+  "ethnic-sheet": IconEthnicSheet,
+  "print-sheet": IconPrintSheet,
+  "single-dohar": IconSingleDohar,
+  "double-dohar": IconDoubleDohar,
+  bedspread: IconBedspread,
+  pillow: IconPillow,
+  cushion: IconCushion,
+  comforter: IconComforter,
+};
 
-function NavDropdown({
-  label,
-  items,
+function NavTag({ kind }: { kind: NavTagKind }) {
+  return (
+    <span className={cn("nav-tag", `nav-tag--${kind}`)} aria-label={navTagLabel[kind]}>
+      {navTagLabel[kind]}
+    </span>
+  );
+}
+
+function CollectionItem({
+  item,
+  onNavigate,
+  className,
+}: {
+  item: NavLink;
+  onNavigate?: () => void;
+  className?: string;
+}) {
+  const Icon = item.icon ? collectionIcons[item.icon] : null;
+  return (
+    <Link
+      href={item.href}
+      role="menuitem"
+      className={cn("nav-mega__link", className)}
+      onClick={onNavigate}
+    >
+      <span className="nav-mega__item">
+        {Icon ? (
+          <span className="nav-mega__icon" aria-hidden="true">
+            <Icon className="nav-mega__glyph" />
+          </span>
+        ) : null}
+        <span className="nav-mega__label">{item.label}</span>
+        {item.tag ? <NavTag kind={item.tag} /> : null}
+      </span>
+    </Link>
+  );
+}
+
+function CollectionsDropdown({
   open,
   onOpen,
   onClose,
-  light = false,
+  clear = false,
 }: {
-  label: string;
-  items: readonly NavLink[];
   open: boolean;
   onOpen: () => void;
   onClose: () => void;
-  light?: boolean;
+  clear?: boolean;
 }) {
   const panelId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -57,42 +117,40 @@ function NavDropdown({
   return (
     <div
       ref={wrapRef}
-      className="relative"
       onMouseEnter={onOpen}
       onMouseLeave={onClose}
     >
       <button
         type="button"
-        className={cn(
-          "inline-flex items-center gap-1 px-2 py-2 text-[14px] font-medium tracking-[0.01em] transition-colors hover:opacity-70",
-          light ? "text-white" : "text-ink",
-          open && "opacity-70",
-        )}
+        className={cn("site-nav-link inline-flex items-center gap-1", open && "is-open")}
         aria-expanded={open}
         aria-controls={panelId}
         aria-haspopup="true"
         onClick={() => (open ? onClose() : onOpen())}
       >
-        {label}
+        Explore Collections
         <IconChevron />
       </button>
       {open && (
         <div
           id={panelId}
           role="menu"
-          className="absolute top-full left-0 z-30 min-w-[240px] border border-[color:var(--line)] bg-white py-2 shadow-[var(--shadow)]"
+          className="nav-mega"
         >
-          {items.map((item) => (
-            <Link
-              key={item.href + item.label}
-              href={item.href}
-              role="menuitem"
-              className="block px-4 py-2.5 text-[14px] text-ink transition-colors hover:bg-surface"
-              onClick={onClose}
-            >
-              {item.label}
-            </Link>
-          ))}
+          <div className="nav-mega__grid">
+            {collectionGroups.map((group) => (
+              <div key={group.title} className="nav-mega__col">
+                <p className="nav-mega__heading">{group.title}</p>
+                <ul className="nav-mega__list">
+                  {group.items.map((item) => (
+                    <li key={item.href}>
+                      <CollectionItem item={item} onNavigate={onClose} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -102,11 +160,14 @@ function NavDropdown({
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
+  const catalog = useCatalog();
   const { count, setCartOpen, menuOpen, setMenuOpen, setProductId } = useStore();
-  const [openMenu, setOpenMenu] = useState<"categories" | "collections" | null>(null);
+  const { count: wishCount } = useWishlist();
+  const [openMenu, setOpenMenu] = useState<"collections" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const [overBanner, setOverBanner] = useState(false);
   const [pathSeen, setPathSeen] = useState(pathname);
 
   if (pathname !== pathSeen) {
@@ -125,6 +186,18 @@ export function Header() {
   }, []);
 
   useEffect(() => {
+    const check = () =>
+      setOverBanner(
+        Boolean(
+          document.querySelector(".category-hero--media, .hero-banner"),
+        ),
+      );
+    check();
+    const timer = window.setTimeout(check, 50);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
+
+  useEffect(() => {
     if (!menuOpen && !searchOpen && !openMenu) return;
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -137,11 +210,11 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen, openMenu, searchOpen, setMenuOpen]);
 
-  const results = searchProducts(query).slice(0, 6);
+  const results = searchProducts(query, catalog).slice(0, 6);
   const isHome = pathname === "/";
-  const solid =
-    !isHome || scrolled || searchOpen || menuOpen || openMenu !== null;
-  const light = isHome && !solid;
+  const bannerMode = isHome || overBanner;
+  const solid = !bannerMode || scrolled || searchOpen || menuOpen || openMenu !== null;
+  const clear = bannerMode && !solid;
 
   function submitSearch(event: React.FormEvent) {
     event.preventDefault();
@@ -158,101 +231,79 @@ export function Header() {
     setCartOpen(true);
   }
 
-  const iconBtn = cn(
-    "inline-flex size-11 items-center justify-center rounded-full transition-colors",
-    light
-      ? "text-white hover:bg-white/15"
-      : "text-ink hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)]",
-  );
+  const iconBtn = "icon-btn site-icon-btn";
+
+  const mobileExtras: NavLink[] = [
+    ...simpleNav,
+    ...shopNav.filter(
+      (item) =>
+        !simpleNav.some((nav) => nav.href === item.href) &&
+        !exploreCollections.some((nav) => nav.href === item.href),
+    ),
+    ...moreNav.filter(
+      (item) =>
+        !simpleNav.some((nav) => nav.href === item.href) &&
+        !exploreCollections.some((nav) => nav.href === item.href) &&
+        !shopNav.some((nav) => nav.href === item.href),
+    ),
+  ];
 
   return (
     <>
       <header
         className={cn(
-          "site-header sticky top-0 z-40 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out",
-          solid
-            ? "border-b border-[color:var(--line)] bg-white/95 shadow-[0_8px_24px_rgba(31,28,26,0.06)] backdrop-blur-md"
-            : "border-b border-transparent bg-transparent shadow-none",
-          isHome && "site-header--home",
-          light && "site-header--light",
+          "site-header sticky top-0 z-40 transition-[border-color,box-shadow,color] duration-300 ease-out",
+          solid ? "site-header--solid" : "site-header--clear",
+          bannerMode && "site-header--home",
+          overBanner && "site-header--banner",
         )}
       >
-        <div className="mx-auto grid h-[72px] w-[min(1240px,calc(100%-28px))] grid-cols-[1fr_auto] items-center gap-3 lg:grid-cols-[auto_1fr_auto]">
-          {/* Logo */}
+        <div className="mx-auto grid h-[var(--header)] w-[min(1240px,calc(100%-28px))] grid-cols-[1fr_auto] items-center gap-3 lg:grid-cols-[auto_1fr_auto]">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 justify-self-start"
+            className="site-logo-link flex shrink-0 items-center justify-self-start"
             aria-label="Indibeds, home"
           >
             <Image
-              src="/brand/logo-mark.png"
-              alt=""
-              width={48}
-              height={48}
+              src="/brand/logo-header.png"
+              alt="Indibeds — beauty in every thread"
+              width={440}
+              height={163}
+              sizes="(max-width: 719px) 160px, 220px"
               priority
-              className={cn(
-                "size-12 rounded-full object-contain transition-colors",
-                light ? "bg-white/95" : "bg-paper",
-              )}
+              className="site-logo"
             />
-            <span className="flex flex-col leading-none">
-              <span
-                className={cn(
-                  "text-[1.05rem] font-bold uppercase tracking-[0.22em] transition-colors",
-                  light ? "text-white" : "text-gold",
-                )}
-              >
-                Indibeds
-              </span>
-              <span
-                className={cn(
-                  "mt-1.5 text-[9px] uppercase tracking-[0.14em] transition-colors",
-                  light ? "text-white/75" : "text-muted",
-                )}
-              >
-                Contemporary · Eclectic · Classic
-              </span>
-            </span>
           </Link>
 
-          {/* Center nav — desktop */}
           <nav
             className="hidden items-center justify-center gap-1 lg:flex"
             aria-label="Primary"
           >
-            <NavDropdown
-              label="Explore Categories"
-              items={exploreCategories}
-              open={openMenu === "categories"}
-              onOpen={() => setOpenMenu("categories")}
-              onClose={() => setOpenMenu(null)}
-              light={light}
-            />
-            <NavDropdown
-              label="Explore Collections"
-              items={exploreCollections}
+            <CollectionsDropdown
               open={openMenu === "collections"}
               onOpen={() => setOpenMenu("collections")}
               onClose={() => setOpenMenu(null)}
-              light={light}
+              clear={clear}
             />
-            {simpleNav.map((item) => (
-              <Link
-                key={item.href + item.label}
-                href={item.href}
-                className={cn(
-                  "px-2 py-2 text-[14px] font-medium tracking-[0.01em] transition-colors hover:opacity-70",
-                  light ? "text-white" : "text-ink",
-                  pathname === item.href && "underline underline-offset-8",
-                )}
-                aria-current={pathname === item.href ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {simpleNav.map((item) => {
+              const isFomo = item.href === "/sale";
+              return (
+                <Link
+                  key={item.href + item.label}
+                  href={item.href}
+                  className={cn(
+                    "site-nav-link whitespace-nowrap",
+                    isFomo && "site-nav-link--accent",
+                    pathname === item.href && "is-current",
+                  )}
+                  aria-current={pathname === item.href ? "page" : undefined}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Icons */}
           <div className="flex items-center justify-self-end gap-0.5">
             <button
               className={iconBtn}
@@ -264,11 +315,23 @@ export function Header() {
               <IconSearch />
             </button>
             <Link
-              href="/contact"
+              href="/account"
               className={cn(iconBtn, "hidden sm:inline-flex")}
-              aria-label="Contact / account"
+              aria-label="Account"
             >
               <IconUser />
+            </Link>
+            <Link
+              href="/wishlist"
+              className={cn("relative", iconBtn)}
+              aria-label={
+                wishCount > 0
+                  ? `Wishlist, ${wishCount} ${wishCount === 1 ? "piece" : "pieces"}`
+                  : "Wishlist"
+              }
+            >
+              <IconHeart filled={wishCount > 0} />
+              {wishCount > 0 ? <span className="site-bag-count">{wishCount}</span> : null}
             </Link>
             <button
               className={cn("theme-btn", iconBtn)}
@@ -287,12 +350,7 @@ export function Header() {
             >
               <IconBag />
               {count > 0 && (
-                <span
-                  className={cn(
-                    "absolute top-1 right-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[11px]",
-                    light ? "bg-white text-ink" : "bg-ink text-paper",
-                  )}
-                >
+                <span className="site-bag-count">
                   {count}
                 </span>
               )}
@@ -310,7 +368,7 @@ export function Header() {
         </div>
 
         {searchOpen && (
-          <div className="border-t border-[color:var(--line)] bg-white py-3.5">
+          <div className="site-search-bar">
             <form
               className="mx-auto flex w-[min(1240px,calc(100%-28px))] items-center gap-2"
               onSubmit={submitSearch}
@@ -371,55 +429,39 @@ export function Header() {
           </div>
 
           <p className="mt-4 text-[12px] uppercase tracking-[0.14em] text-gold">
-            Explore Categories
-          </p>
-          {exploreCategories.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
-              onClick={(event) => {
-                event.preventDefault();
-                router.push(item.href);
-              }}
-            >
-              {item.label}
-            </Link>
-          ))}
-
-          <p className="mt-5 text-[12px] uppercase tracking-[0.14em] text-gold">
             Explore Collections
           </p>
-          {exploreCollections.map((item) => (
+          {collectionGroups.map((group) => (
+            <div key={group.title} className="mt-3">
+              <p className="mb-1 text-[11px] uppercase tracking-[0.12em] text-muted">
+                {group.title}
+              </p>
+              {group.items.map((item) => (
+                <CollectionItem
+                  key={item.href}
+                  item={item}
+                  className="nav-mega__link--mobile"
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              ))}
+            </div>
+          ))}
+
+          <p className="mt-5 text-[12px] uppercase tracking-[0.14em] text-gold">More</p>
+          {mobileExtras.map((item) => (
             <Link
               key={item.href + item.label}
               href={item.href}
               className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
               onClick={(event) => {
                 event.preventDefault();
+                setMenuOpen(false);
                 router.push(item.href);
               }}
             >
               {item.label}
             </Link>
           ))}
-
-          <p className="mt-5 text-[12px] uppercase tracking-[0.14em] text-gold">More</p>
-          {[...simpleNav, ...shopNav.filter((s) => !simpleNav.some((n) => n.href === s.href)), ...moreNav.filter((m) => !exploreCategories.some((c) => c.href === m.href) && !exploreCollections.some((c) => c.href === m.href))].map(
-            (item) => (
-              <Link
-                key={item.href + item.label}
-                href={item.href}
-                className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
-                onClick={(event) => {
-                  event.preventDefault();
-                  router.push(item.href);
-                }}
-              >
-                {item.label}
-              </Link>
-            ),
-          )}
         </nav>
       )}
     </>

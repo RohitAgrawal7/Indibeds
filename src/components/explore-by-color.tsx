@@ -18,7 +18,8 @@ import {
   useState,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { categoryMeta, fabricMeta, products, tagTone } from "@/lib/catalog";
+import { useCatalog } from "@/components/catalog-provider";
+import { categoryInfo, fabricMeta, tagTone } from "@/lib/catalog";
 import { inr, offPercent, wasPrice } from "@/lib/pricing";
 import { useStore } from "@/components/store";
 import { cn } from "@/lib/cn";
@@ -53,10 +54,6 @@ const COLOR_FAMILIES: ColorFamily[] = [
   { id: "grey", label: "Grey", hex: "#c5c8ce", image: colorImg("grey"), match: ["grey", "pewter", "fog", "mist", "slate"] },
   { id: "brown", label: "Brown", hex: "#8a5a2b", image: colorImg("brown"), match: ["clay", "rust", "sand", "mehndi"] },
   { id: "maroon", label: "Maroon", hex: "#6e3040", image: colorImg("maroon"), match: ["maroon", "wine", "berry", "plum"] },
-  { id: "teal", label: "Teal", hex: "#3e5c4a", image: colorImg("teal"), match: ["forest", "pine", "moss", "mint"] },
-  { id: "lavender", label: "Lavender", hex: "#d7c6e6", image: colorImg("lavender"), match: ["lilac", "lavender"] },
-  { id: "red", label: "Red", hex: "#a33b5b", image: colorImg("red"), match: ["rani", "rose", "berry", "maroon"] },
-  { id: "ivory", label: "Ivory", hex: "#f0e2c8", image: colorImg("ivory"), match: ["ivory", "pearl", "white", "cream"] },
 ];
 
 const CATEGORY_TABS: CategoryTab[] = [
@@ -78,7 +75,7 @@ const CARD_SCENES = [
   "/collections/bestsellers.jpg",
 ];
 
-const CATEGORY_SCENE: Partial<Record<CategoryId, string>> = {
+const CATEGORY_SCENE: Record<string, string> = {
   "solid-bedsheets": "/collections/bedsheets.jpg",
   "ethnic-bedsheets": "/collections/wedding.jpg",
   "trendy-prints": "/collections/bestsellers.jpg",
@@ -130,8 +127,8 @@ function ColorProductCard({
   const start = preferredColorIndex(product, family);
   const [swatchIndex, setSwatchIndex] = useState(start);
   const color = product.colors[swatchIndex] ?? product.colors[0];
-  const was = wasPrice(product.price);
-  const off = offPercent(product.price);
+  const was = wasPrice(product.price, product.compareAt);
+  const off = offPercent(product.price, product.compareAt);
   const visibleSwatches = product.colors.slice(0, 4);
   const extra = Math.max(0, product.colors.length - visibleSwatches.length);
   const scene = useMemo(() => sceneFor(product, family), [product, family]);
@@ -139,6 +136,8 @@ function ColorProductCard({
   useEffect(() => {
     setSwatchIndex(preferredColorIndex(product, family));
   }, [product, family]);
+
+  const detailHref = `/product/${product.id}`;
 
   return (
     <motion.article
@@ -148,25 +147,25 @@ function ColorProductCard({
       animate={active ? "show" : "hidden"}
       transition={{ delay: index * 0.04, duration: 0.36 }}
     >
-      <button
-        type="button"
-        className="ebc-card__media"
-        onClick={() => setProductId(product.id)}
-        aria-label={`Open ${product.name}`}
-      >
-        <Image
-          src={scene}
-          alt={`${product.name} in ${color.name}`}
-          fill
-          sizes="(max-width: 719px) 78vw, (max-width: 1099px) 42vw, 280px"
-          className="ebc-card__photo"
-        />
-        <span
-          className="ebc-card__wash"
-          style={{ background: `linear-gradient(160deg, ${color.hex}cc, ${color.hex}55 48%, transparent 78%)` }}
-          aria-hidden
-        />
-        <span className="ebc-card__grain" aria-hidden />
+      <div className="ebc-card__media">
+        <Link href={detailHref} className="ebc-card__photo-link" aria-label={`Open ${product.name}`}>
+          <Image
+            src={scene}
+            alt={`${product.name} in ${color.name}`}
+            fill
+            sizes="(max-width: 719px) 78vw, (max-width: 1099px) 42vw, 280px"
+            className="ebc-card__photo"
+          />
+          <span
+            className="ebc-card__wash"
+            style={{
+              background: `linear-gradient(160deg, ${color.hex}cc, ${color.hex}55 48%, transparent 78%)`,
+            }}
+            aria-hidden
+          />
+          <span className="ebc-card__grain" aria-hidden />
+        </Link>
+
         <span className="ebc-card__color-chip" style={{ background: color.hex }}>
           {color.name}
         </span>
@@ -175,16 +174,28 @@ function ColorProductCard({
             {product.tag}
           </span>
         )}
-      </button>
+
+        <div className="ebc-card__actions">
+          <Link href={detailHref} className="ebc-card__check">
+            Check this
+          </Link>
+          <button
+            type="button"
+            className="ebc-card__view"
+            onClick={() => setProductId(product.id)}
+          >
+            View
+          </button>
+        </div>
+      </div>
 
       <div className="ebc-card__body">
-        <div className="ebc-card__pills">
-          <span>{fabricMeta[product.fabric].label}</span>
-          <span>{categoryMeta[product.category].label}</span>
-        </div>
+        <p className="ebc-card__meta">
+          {fabricMeta[product.fabric].label} · {categoryInfo(product.category).label}
+        </p>
 
         <h3 className="ebc-card__title">
-          <Link href={`/product/${product.id}`}>{product.name}</Link>
+          <Link href={detailHref}>{product.name}</Link>
         </h3>
 
         <p className="ebc-card__price">
@@ -207,20 +218,13 @@ function ColorProductCard({
           ))}
           {extra > 0 && <span className="ebc-card__more">+{extra}</span>}
         </div>
-
-        <button
-          type="button"
-          className="ebc-card__cta"
-          onClick={() => setProductId(product.id)}
-        >
-          Add to cart
-        </button>
       </div>
     </motion.article>
   );
 }
 
 export default function ExploreByColor() {
+  const products = useCatalog();
   const [colorId, setColorId] = useState(COLOR_FAMILIES[0].id);
   const [tabId, setTabId] = useState<CategoryId>("solid-bedsheets");
   const [progress, setProgress] = useState(0.18);
@@ -285,7 +289,7 @@ export default function ExploreByColor() {
     const el = scrollerRef.current;
     if (!el) return;
     el.scrollBy({
-      left: direction * el.clientWidth * 0.75,
+      left: direction * el.clientWidth,
       behavior: reduce ? "auto" : "smooth",
     });
   }
@@ -299,7 +303,7 @@ export default function ExploreByColor() {
             Explore by Color
           </h2>
           <p className="ebc__lede">
-            Tap a colour, then a room. Cards update with real bed scenes washed in the colourway you pick.
+            Choose a colour, then a room. Product cards update with matching bed looks.
           </p>
 
           <div className="ebc__feature">

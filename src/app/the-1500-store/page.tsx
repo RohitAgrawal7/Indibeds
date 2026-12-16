@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryScreen } from "@/components/category-screen";
-import { productsFor } from "@/lib/catalog";
+import { shopProductsFor } from "@/backend/products";
 import { inr, shippingFor } from "@/lib/pricing";
 import { site } from "@/lib/site";
 
@@ -11,13 +11,14 @@ export const metadata: Metadata = {
     "Indibeds pieces whose single size is ₹1,500 or below: bedsheets, dohars, bedspreads, pillow covers, and cushion covers.",
 };
 
-export default function StorePage() {
+export default async function StorePage() {
+  const products = await shopProductsFor("store");
   return (
     <CategoryScreen
       eyebrow="The house price"
       title="The 1500 Store"
       lede="Every piece here starts at ₹1,500 or below on the single size, or on its one house size. It is the room for a first good set, a guest bed, and the extras that finish a room without a long discussion."
-      products={productsFor("store")}
+      products={products}
       after={
         <div className="prose">
           <h2>What “starting at” means</h2>

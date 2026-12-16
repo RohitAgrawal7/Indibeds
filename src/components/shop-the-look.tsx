@@ -11,7 +11,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { categoryMeta, fabricMeta, getProduct, productSizes } from "@/lib/catalog";
+import { useCatalog } from "@/components/catalog-provider";
+import { categoryInfo, fabricMeta, getProduct, productSizes } from "@/lib/catalog";
 import { inr, wasPrice } from "@/lib/pricing";
 import { useStore } from "@/components/store";
 import { cn } from "@/lib/cn";
@@ -97,9 +98,9 @@ const LOOKS: LookDefinition[] = [
   },
 ];
 
-function resolveLookProducts(ids: string[]): Product[] {
+function resolveLookProducts(ids: string[], catalog: Product[]): Product[] {
   return ids
-    .map((id) => getProduct(id))
+    .map((id) => getProduct(id, catalog))
     .filter((product): product is Product => Boolean(product));
 }
 
@@ -140,21 +141,25 @@ export default function ShopTheLook({
   title?: string;
   allLooksHref?: string;
 }) {
+  const catalog = useCatalog();
   const [lookIndex, setLookIndex] = useState(0);
   const [activeHotspot, setActiveHotspot] = useState<string | null>(null);
   const reduce = useReducedMotion();
   const { add, setCartOpen, setProductId, pushToast } = useStore();
 
   const look = LOOKS[lookIndex] ?? LOOKS[0];
-  const products = useMemo(() => resolveLookProducts(look.productIds), [look.productIds]);
-  const heroProduct = products[0] ?? getProduct("verandah-stripe");
+  const products = useMemo(
+    () => resolveLookProducts(look.productIds, catalog),
+    [catalog, look.productIds],
+  );
+  const heroProduct = products[0] ?? getProduct("verandah-stripe", catalog);
 
   const total = useMemo(
     () => products.reduce((sum, product) => sum + product.price, 0),
     [products],
   );
   const wasTotal = useMemo(
-    () => products.reduce((sum, product) => sum + wasPrice(product.price), 0),
+    () => products.reduce((sum, product) => sum + wasPrice(product.price, product.compareAt), 0),
     [products],
   );
 
@@ -228,7 +233,7 @@ export default function ShopTheLook({
             </div>
 
             {look.hotspots.map((spot) => {
-              const product = getProduct(spot.productId);
+              const product = getProduct(spot.productId, catalog);
               if (!product) return null;
               const active = activeHotspot === spot.id;
               return (
@@ -328,11 +333,11 @@ export default function ShopTheLook({
                     <span className="stl__meta">
                       <span className="stl__pills">
                         <span>{fabricMeta[product.fabric].label}</span>
-                        <span>{categoryMeta[product.category].label}</span>
+                        <span>{categoryInfo(product.category).label}</span>
                       </span>
                       <span className="stl__name">{product.name}</span>
                       <span className="stl__price">
-                        <s>{inr(wasPrice(product.price))}</s>
+                        <s>{inr(wasPrice(product.price, product.compareAt))}</s>
                         {inr(product.price)}
                       </span>
                     </span>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { getProduct } from "@/lib/catalog";
+import { useShopProduct } from "@/components/catalog-provider";
 import { ProductPicker } from "@/components/product-picker";
 import { IconClose } from "@/components/icons";
 import { useStore } from "@/components/store";
@@ -12,7 +12,7 @@ export function ProductModal() {
   const { productId, setProductId } = useStore();
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const product = productId ? getProduct(productId) : undefined;
+  const product = useShopProduct(productId);
   const reduce = useReducedMotion();
 
   useEffect(() => {

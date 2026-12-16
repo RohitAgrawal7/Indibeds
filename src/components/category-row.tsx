@@ -1,59 +1,32 @@
+"use client";
+
 /**
  * ShopByCollection
  * -----------------------------------------------------------------------------
- * Horizontal row of large "collection" cards (image + title + text + Shop button).
- *
- * Same markup, class names and behaviour as the original HTML:
- *  - Each card is one <a class="sbc-item"> link
- *  - <picture>: desktop image from 1200px up, mobile image below that
- *  - Lazy loaded images, decorative alt=""
- *
- * This component has no state or browser-only code, so it is a Server Component
- * (no "use client" needed). It can still be imported inside client components.
- *
- * Usage (App Router):
- *   import ShopByCollection, { DEFAULT_COLLECTIONS } from "@/components/ShopByCollection";
- *
- *   export default function Page() {
- *     return <ShopByCollection items={DEFAULT_COLLECTIONS} />;
- *   }
+ * Full-bleed image cards: hover wipes a second photo and lifts copy as an overlay.
  */
 
+import { motion, useReducedMotion } from "motion/react";
 import { PRODUCT_LINES } from "@/lib/product-lines";
-
-/* -------------------------------------------------------------------------- */
-/* Types                                                                      */
-/* -------------------------------------------------------------------------- */
+import { cardRise, easeOut, fadeUp, staggerPremium } from "@/lib/motion";
 
 export interface CollectionItem {
   title: string;
   description: string;
+  detail: string;
   href: string;
-  /** Image used from 1200px viewport width and up */
   desktopImage: string;
-  /** Image used below 1200px (also the <img> fallback) */
   mobileImage: string;
-  /** Decorative by default, set only if the image carries meaning */
+  hoverImage: string;
   alt?: string;
-  /** Button label, defaults to "Shop" */
   buttonLabel?: string;
 }
 
 export interface ShopByCollectionProps {
   items?: CollectionItem[];
-  /**
-   * Base URL for image paths starting with "/".
-   * The original paths were served by the Frette storefront.
-   */
   assetBaseUrl?: string;
-  /** Viewport width where the desktop image takes over */
-  desktopBreakpoint?: number;
   className?: string;
 }
-
-/* -------------------------------------------------------------------------- */
-/* Helpers                                                                    */
-/* -------------------------------------------------------------------------- */
 
 function resolveSrc(src: string, baseUrl: string): string {
   if (!baseUrl) return src;
@@ -63,88 +36,145 @@ function resolveSrc(src: string, baseUrl: string): string {
   return src;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Component                                                                  */
-/* -------------------------------------------------------------------------- */
+export const DEFAULT_COLLECTIONS: CollectionItem[] = PRODUCT_LINES.map((line) => ({
+  title: line.label,
+  description: line.blurb,
+  detail: line.lede,
+  href: line.href,
+  desktopImage: line.image,
+  mobileImage: line.image,
+  hoverImage: line.hoverImage,
+  buttonLabel: "Explore",
+  alt: line.label,
+}));
+
+function ProductCard({
+  item,
+  assetBaseUrl,
+  reduce,
+  index,
+}: {
+  item: CollectionItem;
+  assetBaseUrl: string;
+  reduce: boolean | null;
+  index: number;
+}) {
+  const primary = resolveSrc(item.mobileImage, assetBaseUrl);
+  const hover = resolveSrc(item.hoverImage, assetBaseUrl);
+  const wipe = index % 2 === 0 ? "left" : "right";
+
+  return (
+    <motion.div
+      role="listitem"
+      className="sbc-card-wrap"
+      variants={reduce ? undefined : cardRise}
+    >
+      <a
+        className={`sbc-card sbc-card--wipe-${wipe}`}
+        href={item.href}
+        aria-label={`${item.title}. ${item.description}`}
+      >
+        <div className="sbc-card__stage" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="sbc-card__img sbc-card__img--base" src={primary} alt="" loading="lazy" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="sbc-card__img sbc-card__img--hover" src={hover} alt="" loading="lazy" />
+          <div className="sbc-card__veil" />
+        </div>
+
+        <div className="sbc-card__copy">
+          <p className="sbc-card__kicker">{item.description}</p>
+          <h3 className="sbc-card__title">{item.title}</h3>
+          <p className="sbc-card__detail">{item.detail}</p>
+          <span className="sbc-card__cta">{item.buttonLabel ?? "Explore"}</span>
+        </div>
+      </a>
+    </motion.div>
+  );
+}
 
 export default function ShopByCollection({
   items = DEFAULT_COLLECTIONS,
   assetBaseUrl = "",
-  desktopBreakpoint = 1200,
   className = "",
 }: ShopByCollectionProps) {
+  const reduce = useReducedMotion();
   if (items.length === 0) return null;
 
+  const perRow = 5;
+  const rowOne = items.slice(0, perRow);
+  const rowTwo = items.slice(perRow);
+
   return (
-    <div className={`slot__container shop-by-collection-wrap${className ? ` ${className}` : ""}`}>
-      <div className="slot__content wrap" style={{ marginBottom: 12 }}>
-        <p className="eyebrow">Our products</p>
-        <h2 className="explore-collection__title" style={{ margin: 0 }}>
-          Shop by product
-        </h2>
-      </div>
-      <div className="slot__content">
-        <div className="shop-by-collection">
-          <div className="shop-by-collection__items has-overlay-scrollbar">
-            {items.map((item) => (
-              <a key={item.href} className="sbc-item" href={item.href}>
-                <div className="sbc-item__media-wrapper">
-                  <picture>
-                    <source
-                      srcSet={resolveSrc(item.desktopImage, assetBaseUrl)}
-                      media={`(min-width: ${desktopBreakpoint}px)`}
-                    />
-                    {/* Plain <img> on purpose: <picture> art direction */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      className="sbc-item__background-img"
-                      src={resolveSrc(item.mobileImage, assetBaseUrl)}
-                      alt={item.alt ?? item.title}
-                      loading="lazy"
-                    />
-                  </picture>
-                </div>
+    <section className={`shop-by-product${className ? ` ${className}` : ""}`}>
+      <div className="wrap shop-by-product__inner">
+        <motion.header
+          className="shop-by-product__head"
+          initial={reduce ? false : "hidden"}
+          whileInView="show"
+          viewport={{ once: true, amount: 0.5 }}
+          variants={reduce ? undefined : fadeUp}
+          transition={easeOut}
+        >
+          <p className="eyebrow">Our products</p>
+          <h2 className="shop-by-product__title">Shop by product</h2>
+          <p className="shop-by-product__lede">
+            Hover a line to see another look — then open the room.
+          </p>
+        </motion.header>
 
-                <div className="sbc-item__content">
-                  <div className="sbc-item__content-heading">
-                    <h3 className="sbc-item__content-title">{item.title}</h3>
-                  </div>
-
-                  <div className="sbc-item__content-inner">
-                    <div className="sbc-item__content-body" aria-live="polite">
-                      {item.description}
-                    </div>
-
-                    {/*
-                      The original was <div class="sbc-item__button" href="...">.
-                      A div can't have href (invalid HTML, and TypeScript rejects it),
-                      and the whole card is already a link, so the button is a plain div.
-                    */}
-                    <div className="sbc-item__button">
-                      <span>{item.buttonLabel ?? "Shop"}</span>
-                    </div>
-                  </div>
-                </div>
-              </a>
+        <div className="shop-by-product__rows">
+          <motion.div
+            className="shop-by-product__row shop-by-product__row--5"
+            role="list"
+            initial={reduce ? false : "hidden"}
+            whileInView="show"
+            viewport={{ once: true, amount: 0.18 }}
+            variants={reduce ? undefined : staggerPremium}
+          >
+            {rowOne.map((item, index) => (
+              <ProductCard
+                key={`${item.href}-${index}`}
+                item={item}
+                assetBaseUrl={assetBaseUrl}
+                reduce={reduce}
+                index={index}
+              />
             ))}
-          </div>
+          </motion.div>
+
+          {rowTwo.length > 0 ? (
+            <motion.div
+              className="shop-by-product__row shop-by-product__row--rest"
+              role="list"
+              style={{ ["--sbc-cols" as string]: String(rowTwo.length) }}
+              initial={reduce ? false : "hidden"}
+              whileInView="show"
+              viewport={{ once: true, amount: 0.18 }}
+              variants={
+                reduce
+                  ? undefined
+                  : {
+                      hidden: {},
+                      show: {
+                        transition: { staggerChildren: 0.11, delayChildren: 0.06 },
+                      },
+                    }
+              }
+            >
+              {rowTwo.map((item, index) => (
+                <ProductCard
+                  key={`${item.href}-${index}`}
+                  item={item}
+                  assetBaseUrl={assetBaseUrl}
+                  reduce={reduce}
+                  index={index + perRow}
+                />
+              ))}
+            </motion.div>
+          ) : null}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Default content — Indibeds product lines                                   */
-/* -------------------------------------------------------------------------- */
-
-/** One shoppable card per Indibeds product line, in store order. */
-export const DEFAULT_COLLECTIONS: CollectionItem[] = PRODUCT_LINES.map((line) => ({
-  title: line.label,
-  description: line.lede,
-  href: line.href,
-  desktopImage: line.image,
-  mobileImage: line.image,
-  buttonLabel: `Shop ${line.label}`,
-  alt: line.label,
-}));

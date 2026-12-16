@@ -27,6 +27,24 @@ export const staggerChildren: Variants = {
   },
 };
 
+/** Slower one-by-one reveal for premium product grids */
+export const staggerPremium: Variants = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.11, delayChildren: 0.12 },
+  },
+};
+
+export const cardRise: Variants = {
+  hidden: { opacity: 0, y: 28, scale: 0.97 },
+  show: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
 export const scaleIn: Variants = {
   hidden: { opacity: 0, scale: 0.96 },
   show: { opacity: 1, scale: 1, transition: easeOut },

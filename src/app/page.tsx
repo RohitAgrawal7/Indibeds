@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { listPublishedMainCategories } from "@/backend/categories";
+import { categoryHref } from "@/backend/map";
 import HeroBanner from "@/components/hero-banner";
 import { FaqList } from "@/components/faq-list";
 /** Files were swapped by content; imports match the default export in each file. */
@@ -8,13 +10,9 @@ import ExploreByColor from "@/components/explore-by-color";
 import ShopTheLook from "@/components/shop-the-look";
 import {
   CategoryMosaic,
-  FabricGuide,
-  OrderFacts,
   StoreBand,
   TrustBar,
-  VisitStrip,
   WhyIndibeds,
-  WhyTheSite,
 } from "@/components/home-sections";
 import Link from "next/link";
 
@@ -24,21 +22,31 @@ export const metadata: Metadata = {
     "Shop Indibeds solid and ethnic bedsheets, trendy prints, single and double dohars, bedspreads, pillows, cushion covers, and comforters from Chhatrapati Sambhajinagar.",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const mains = await listPublishedMainCategories();
+  const shopItems = mains.map((category) => ({
+    title: category.name,
+    description: category.blurb || category.description,
+    detail: category.lede || category.description,
+    href: categoryHref(category),
+    desktopImage: category.image,
+    mobileImage: category.image,
+    hoverImage: category.hoverImage || category.image,
+    buttonLabel: "Explore",
+    alt: category.name,
+  }));
+
   return (
     <>
       <HeroBanner />
-      <ShopByCollection />
+      <ShopByCollection items={shopItems.length ? shopItems : undefined} />
       <ExploreCollection title="Explore The Collection" />
       <ExploreByColor />
       <TrustBar />
       <ShopTheLook title="Shop the look" allLooksHref="/solid-bedsheets" />
       <CategoryMosaic />
       <WhyIndibeds />
-      <OrderFacts />
-      <WhyTheSite />
       <StoreBand />
-      <FabricGuide />
       <section className="section section-band">
         <div className="wrap">
           <div className="section-head">
@@ -59,7 +67,6 @@ export default function HomePage() {
           </p>
         </div>
       </section>
-      <VisitStrip />
     </>
   );
 }

@@ -12,6 +12,8 @@ export type ProductLine = {
   blurb: string;
   lede: string;
   image: string;
+  /** Alternate lifestyle image revealed on hover */
+  hoverImage: string;
 };
 
 export const PRODUCT_LINES: ProductLine[] = [
@@ -24,6 +26,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "Plain colours for everyday beds",
     lede: "Solid cotton, satin, linen, microfiber, and flannel sets — one flat sheet and two pillow covers in quiet colourways.",
     image: "/collections/bedsheets.jpg",
+    hoverImage: "/collections/satin.jpg",
   },
   {
     id: "ethnic-bedsheets",
@@ -34,6 +37,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "Floral, maroon, and wedding-ready sets",
     lede: "Ethnic and ceremony bedsheets with richer colour — florals, maroon and gold, ivory, and blush for festive and wedding rooms.",
     image: "/collections/wedding.jpg",
+    hoverImage: "/varieties/kalakriti.jpg",
   },
   {
     id: "trendy-prints",
@@ -44,6 +48,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "Stripes, stars, and playful prints",
     lede: "Printed sheets and covers with clear pattern — verandah stripes, stars, checks, and nursery-friendly grounds.",
     image: "/collections/bestsellers.jpg",
+    hoverImage: "/varieties/milky-white.jpg",
   },
   {
     id: "single-dohars",
@@ -54,6 +59,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "Single-size light quilts",
     lede: "Single bed dohars for AC nights and lighter rooms — warmer than a sheet, lighter than a comforter.",
     image: "/collections/dohars.jpg",
+    hoverImage: "/varieties/divine-casa-dohar.jpg",
   },
   {
     id: "double-dohars",
@@ -64,6 +70,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "Double and larger dohars",
     lede: "Double bed dohars and quilted winter weights for the main bed — print or plain, sized for shared sleep.",
     image: "/collections/dohars.jpg",
+    hoverImage: "/collections/bedcovers.jpg",
   },
   {
     id: "bedspreads",
@@ -74,6 +81,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "Covers that stay on view",
     lede: "Bedspreads and bedcovers for the dressed day bed — block print, satin quilt, linen coverlet, and easy microfiber.",
     image: "/collections/bedcovers.jpg",
+    hoverImage: "/varieties/saffron.jpg",
   },
   {
     id: "pillows-cushions",
@@ -84,6 +92,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "Pillow covers and soft finish",
     lede: "Pillow cover pairs in cotton, satin, and print — the finishing pieces once the sheet is set, ready for the bed or a guest cushion.",
     image: "/collections/pillows.jpg",
+    hoverImage: "/collections/cushions.jpg",
   },
   {
     id: "cushion-covers",
@@ -94,6 +103,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "Square and lumbar covers",
     lede: "Cushion covers for the living room and ceremony sofa — square and lumbar shapes in house colours. Covers only; pads are sold separately.",
     image: "/collections/cushions.jpg",
+    hoverImage: "/collections/living.jpg",
   },
   {
     id: "comforters",
@@ -104,6 +114,7 @@ export const PRODUCT_LINES: ProductLine[] = [
     blurb: "All-season to winter loft",
     lede: "Comforters from all-season weight to heavy winter loft — choose by how cold the room actually gets.",
     image: "/collections/comforters.jpg",
+    hoverImage: "/collections/studio.jpg",
   },
 ];
 

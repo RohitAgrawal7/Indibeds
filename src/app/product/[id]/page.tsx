@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { getShopProduct, listShopProducts, relatedShopProducts } from "@/backend/products";
 import { Crumbs } from "@/components/blocks";
 import { ProductPicker } from "@/components/product-picker";
 import { ProductGrid } from "@/components/product-grid";
-import { categoryMeta, fabricMeta, getProduct, productSizes, products, relatedProducts } from "@/lib/catalog";
+import { categoryInfo, fabricMeta, productSizes } from "@/lib/catalog";
 
-export function generateStaticParams() {
-  return products.map((product) => ({ id: product.id }));
+export async function generateStaticParams() {
+  const list = await listShopProducts();
+  return list.map((product) => ({ id: product.id }));
 }
 
 export async function generateMetadata({
@@ -16,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const product = getProduct(id);
+  const product = await getShopProduct(id);
   if (!product) return { title: "Not found" };
   return {
     title: product.name,
@@ -24,24 +27,43 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<div className="wrap section">Opening this cloth…</div>}>
+      <ProductDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = getProduct(id);
+  const product = await getShopProduct(id);
   if (!product) notFound();
-  const category = categoryMeta[product.category];
+  const category = categoryInfo(product.category);
   const sizes = productSizes(product);
-  const related = relatedProducts(product);
+  const related = await relatedShopProducts(product);
 
   return (
-    <article className="page-stack">
+    <article className="page-stack pdp-page">
       <Crumbs items={[{ href: category.href, label: category.label }, { label: product.name }]} />
-      <div className="wrap section">
+      <div className="wrap section pdp-page__stage">
         <ProductPicker product={product} layout="page" />
       </div>
-      <div className="wrap prose wide-prose">
+
+      <div className="wrap prose wide-prose pdp-page__notes">
         <h2>About this cloth</h2>
-        <p>{product.description}</p>
-        <p>Includes {product.includes}.</p>
+        {product.description ? <p>{product.description}</p> : product.summary ? <p>{product.summary}</p> : null}
+        {product.includes ? <p>Includes {product.includes}.</p> : null}
+        {product.features.length > 0 ? (
+          <>
+            <h3 className="pdp-notes__features-title">Features</h3>
+            <ul className="pdp-notes__features">
+              {product.features.map((feature) => (
+                <li key={feature}>{feature}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         <ul className="detail-list">
           <li>
             <strong>Fabric</strong>
@@ -59,8 +81,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <li>
             <strong>Colours</strong>
             <span>
-              {product.colors.map((c) => c.name).join(", ")}. Colour does not change the price; size and quantity
-              do.
+              {product.colors.map((c) => c.name).join(", ")}. Colour does not change the price; size
+              and quantity do.
             </span>
           </li>
         </ul>
@@ -73,9 +95,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           <>
             <h2>Size and price</h2>
             <p>
-              The price above follows the size you select. Measurements for single, double, and king are on the{" "}
-              <Link href="/size-guide">size guide</Link>. If you are between sizes, take the larger one. The
-              crossed figure is the comparison price; the green line is what you save on this selection.
+              The price above follows the size you select. Measurements for single, double, and king
+              are on the <Link href="/size-guide">size guide</Link>. If you are between sizes, take
+              the larger one. The crossed figure is the comparison price; the green line is what you
+              save on this selection.
             </p>
           </>
         )}
@@ -85,17 +108,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <p>{product.sizeDetail}</p>
           </>
         )}
-        <h2>Ordering</h2>
-        <p>
-          Add to cart or Buy now opens the bag with quantity controls, free-shipping progress, and cash on
-          delivery or online payment. Place order on this website is a demonstration — nothing is charged until
-          you confirm with the studio on WhatsApp or by phone.
-        </p>
-        <p className="study-note">
-          The picture is a cloth study of this colour and pattern, not a studio photograph. Real photos will
-          sell the cloth more clearly when they are supplied.
-        </p>
       </div>
+
       {related.length > 0 && (
         <div className="wrap section">
           <div className="section-head">

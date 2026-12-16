@@ -45,10 +45,13 @@ export type Colorway = {
 export type Product = {
   id: string;
   name: string;
-  category: CategoryId;
+  category: string;
   fabric: FabricId;
   tag?: string;
   price: number;
+  compareAt?: number;
+  image?: string;
+  gallery?: string[];
   summary: string;
   description: string;
   includes: string;
@@ -68,13 +71,23 @@ export type CartLine = {
 };
 
 export type Draft = {
-  name: string;
+  firstName: string;
+  lastName: string;
+  email: string;
   phone: string;
   address: string;
+  landmark: string;
+  country: string;
+  state: string;
   city: string;
   pincode: string;
+  billingSame: boolean;
+  agreeTerms: boolean;
+  promo: string;
   payment: "cod" | "online";
   channel: "upi" | "card" | "netbanking";
+  /** Legacy full name kept in sync for receipts. */
+  name: string;
 };
 
 export type ReceiptLine = {
@@ -83,6 +96,7 @@ export type ReceiptLine = {
   color: string;
   qty: number;
   line: number;
+  image?: string;
 };
 
 export type Receipt = {
@@ -114,11 +128,30 @@ export type ToastMessage = {
 export type AddIntent = "bag" | "checkout";
 
 export const emptyDraft: Draft = {
-  name: "",
+  firstName: "",
+  lastName: "",
+  email: "",
   phone: "",
   address: "",
+  landmark: "",
+  country: "India",
+  state: "Maharashtra",
   city: "",
   pincode: "",
+  billingSame: true,
+  agreeTerms: true,
+  promo: "",
   payment: "cod",
   channel: "upi",
+  name: "",
 };
+
+export function draftDisplayName(draft: Draft) {
+  const joined = `${draft.firstName} ${draft.lastName}`.trim();
+  return joined || draft.name.trim();
+}
+
+export function syncDraftName(draft: Draft): Draft {
+  const name = draftDisplayName(draft);
+  return name === draft.name ? draft : { ...draft, name };
+}

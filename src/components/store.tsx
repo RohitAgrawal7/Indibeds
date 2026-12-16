@@ -12,6 +12,7 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { cartLineId, describeAdd, mergeCartLine } from "@/lib/journey";
+import { useCatalog } from "@/components/catalog-provider";
 import { getProduct } from "@/lib/catalog";
 import type {
   AddIntent,
@@ -22,7 +23,7 @@ import type {
   SizeId,
   ToastMessage,
 } from "@/lib/types";
-import { emptyDraft } from "@/lib/types";
+import { emptyDraft, syncDraftName } from "@/lib/types";
 
 const CART_KEY = "indibeds-bag";
 const DRAFT_KEY = "indibeds-draft";
@@ -86,13 +87,25 @@ function emitDraft() {
   draftListeners.forEach((listener) => listener());
 }
 
+function normalizeStoredDraft(raw: Partial<Draft> & { name?: string }): Draft {
+  const merged: Draft = { ...emptyDraft, ...raw };
+  if (!merged.firstName && !merged.lastName && merged.name) {
+    const parts = merged.name.trim().split(/\s+/);
+    merged.firstName = parts[0] ?? "";
+    merged.lastName = parts.slice(1).join(" ");
+  }
+  return syncDraftName(merged);
+}
+
 function readDraft() {
   if (draftReady) return draftCache;
   if (typeof window === "undefined") return emptyDraft;
   draftReady = true;
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    if (raw) draftCache = { ...emptyDraft, ...(JSON.parse(raw) as Partial<Draft>) };
+    draftCache = raw
+      ? normalizeStoredDraft(JSON.parse(raw) as Partial<Draft>)
+      : emptyDraft;
   } catch {
     draftCache = emptyDraft;
   }
@@ -100,10 +113,10 @@ function readDraft() {
 }
 
 function writeDraft(next: Draft) {
-  draftCache = next;
+  draftCache = syncDraftName(next);
   draftReady = true;
   try {
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(next));
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draftCache));
   } catch {
     /* Ignore storage failures. */
   }
@@ -151,6 +164,7 @@ type StoreValue = {
 const StoreContext = createContext<StoreValue | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const catalog = useCatalog();
   const pathname = usePathname();
   const router = useRouter();
   const [cloth, setCloth] = useState<FabricId>("cotton");
@@ -201,14 +215,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const addWithIntent = useCallback(
     (productIdValue: string, size: SizeId, colorId: string, qty: number, intent: AddIntent) => {
-      const product = getProduct(productIdValue);
-      writeLines(mergeCartLine(readLines(), { productId: productIdValue, size, colorId, qty }));
+      const product = getProduct(productIdValue, catalog);
+      const safeColorId = colorId || product?.colors[0]?.id || "ivory";
+      const safeSize = size || product?.sizes?.[0] || "single";
+      writeLines(
+        mergeCartLine(readLines(), {
+          productId: productIdValue,
+          size: safeSize,
+          colorId: safeColorId,
+          qty,
+        }),
+      );
       setProductId(null);
       setMenuOpen(false);
 
       if (product) {
-        const color = product.colors.find((item) => item.id === colorId) ?? product.colors[0];
-        pushToast(describeAdd(product, size, color.name, qty));
+        const color =
+          product.colors.find((item) => item.id === safeColorId) ?? product.colors[0];
+        pushToast(describeAdd(product, safeSize, color?.name ?? "Colour", qty));
+      } else {
+        pushToast({
+          tone: "success",
+          title: "Added to bag",
+          detail: `Quantity ${qty}`,
+        });
       }
 
       if (intent === "checkout") {
@@ -217,9 +247,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      setCartOpen(true);
+      // Open bag drawer after the current paint so pathname sync does not clear it.
+      window.setTimeout(() => setCartOpen(true), 0);
     },
-    [pushToast, router],
+    [catalog, pushToast, router],
   );
 
   const setQty = useCallback((id: string, qty: number) => {
@@ -237,7 +268,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const clear = useCallback(() => writeLines([]), []);
 
   const patchDraft = useCallback((patch: Partial<Draft>) => {
-    writeDraft({ ...readDraft(), ...patch });
+    writeDraft(syncDraftName({ ...readDraft(), ...patch }));
   }, []);
 
   const value = useMemo<StoreValue>(

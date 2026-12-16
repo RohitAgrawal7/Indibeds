@@ -1,72 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { fabricMeta, fabricOrder, heroLook } from "@/lib/catalog";
 import { ClothStudy } from "@/components/cloth";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
+import { PRODUCT_LINES } from "@/lib/product-lines";
+import { VARIETIES, varietyLineLabel } from "@/lib/varieties";
 import { site } from "@/lib/site";
 import { inr } from "@/lib/pricing";
-
-const rooms = [
-  {
-    href: "/the-1500-store",
-    kicker: "Value",
-    title: "The 1500 Store",
-    text: "Pieces whose single size starts at ₹1,500 or below. Double and king still cost more — and the page says so.",
-  },
-  {
-    href: "/solid-bedsheets",
-    kicker: "Calm grounds",
-    title: "Solid Bedsheets",
-    text: "Plain colour sets in cotton, satin, linen, microfiber, and flannel — one flat sheet and two pillow covers.",
-  },
-  {
-    href: "/ethnic-bedsheets",
-    kicker: "Ceremony",
-    title: "Ethnic Bedsheets",
-    text: "Floral, maroon, ivory, and blush sets for festive and wedding rooms.",
-  },
-  {
-    href: "/trendy-prints",
-    kicker: "Pattern",
-    title: "Trendy Prints",
-    text: "Stripes, stars, checks, and nursery prints for beds that want a clearer pattern.",
-  },
-  {
-    href: "/single-dohars",
-    kicker: "Single bed",
-    title: "Single Bed Dohars",
-    text: "Light single-size dohars for AC nights — warmer than a sheet, lighter than a comforter.",
-  },
-  {
-    href: "/double-dohars",
-    kicker: "Double bed",
-    title: "Double Bed Dohars",
-    text: "Double and quilted winter dohars for the main bed.",
-  },
-  {
-    href: "/bedspreads",
-    kicker: "Day layer",
-    title: "Bedspreads",
-    text: "Covers and coverlets that stay on view when the room is seen.",
-  },
-  {
-    href: "/pillows-cushions",
-    kicker: "Finish",
-    title: "Pillows & Cushions",
-    text: "Pillow cover pairs in cotton, satin, and print — the soft finish once the sheet is set.",
-  },
-  {
-    href: "/cushion-covers",
-    kicker: "Sofa",
-    title: "Cushion covers",
-    text: "Square and lumbar covers for living-room and ceremony colour. Pads sold separately.",
-  },
-  {
-    href: "/comforters",
-    kicker: "Warm layer",
-    title: "Comforters",
-    text: "All-season to heavy winter loft — choose by how cold the room gets.",
-  },
-];
 
 export function TrustBar() {
   return (
@@ -146,41 +86,56 @@ export function OrderFacts() {
 
 export function CategoryMosaic() {
   return (
-    <section className="section wrap">
-      <div className="section-head">
-        <p className="eyebrow">Our products</p>
-        <h2>Shop Indibeds by product line</h2>
-        <p>
-          Solid and ethnic bedsheets, trendy prints, single and double dohars, bedspreads, pillows, cushion
-          covers, and comforters — each line shows contents, sizes, and price before you open the bag.
-        </p>
+    <section className="variety-section">
+      <div className="wrap variety-section__inner">
+        <header className="variety-section__head">
+          <p className="eyebrow">Shop by collection</p>
+          <h2 className="variety-section__title">Shop Indibeds by product line</h2>
+          <p className="variety-section__lede">
+            Named varieties across solid and ethnic sheets, trendy prints, dohars, and bedspreads — open a card to
+            shop the matching line.
+          </p>
+        </header>
+
+        <Stagger className="variety-grid">
+          {VARIETIES.map((item) => (
+            <StaggerItem key={item.id}>
+              <Link href={item.href} className="variety-card">
+                <div className="variety-card__media">
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 719px) 50vw, (max-width: 979px) 33vw, 25vw"
+                    className="variety-card__img"
+                  />
+                  <span className="variety-card__veil" aria-hidden />
+                  <span className="variety-card__cta">Explore</span>
+                </div>
+                <div className="variety-card__foot">
+                  <span className="variety-card__line">{varietyLineLabel(item.lineId)}</span>
+                  <strong className="variety-card__name">{item.name}</strong>
+                  <span className="variety-card__tag">{item.tagline}</span>
+                </div>
+              </Link>
+            </StaggerItem>
+          ))}
+        </Stagger>
+
+        <div className="variety-lines">
+          <p className="variety-lines__label">All product lines</p>
+          <ul className="variety-lines__list">
+            {PRODUCT_LINES.map((line) => (
+              <li key={line.id}>
+                <Link href={line.href}>{line.label}</Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/the-1500-store">The 1500 Store</Link>
+            </li>
+          </ul>
+        </div>
       </div>
-      <Stagger className="mosaic">
-        {rooms.map((room) => (
-          <StaggerItem key={room.href}>
-            <Link href={room.href} className="tile h-full">
-              <span className="tile-kicker">{room.kicker}</span>
-              <strong>{room.title}</strong>
-              <span>{room.text}</span>
-            </Link>
-          </StaggerItem>
-        ))}
-      </Stagger>
-      <ul className="detail-list" style={{ marginTop: 18 }}>
-        <li>
-          <strong>Size guide and fabric care</strong>
-          <span>
-            Flat-sheet measurements, mattress notes, and washing advice live on their own pages so you can check
-            them before you choose a king.
-          </span>
-        </li>
-        <li>
-          <strong>The 1500 Store</strong>
-          <span>
-            Value pieces whose single size starts at ₹1,500 or below — still priced clearly for double and king.
-          </span>
-        </li>
-      </ul>
     </section>
   );
 }
@@ -232,37 +187,59 @@ export function WhyIndibeds() {
     {
       title: "Comfort",
       text: "Cloth chosen for the night you sleep in — cotton that stays dry, flannel for cold, dohars for the AC — named clearly so you match the room you have.",
+      image: "/seal/seal-comfort.jpg",
+      alt: "Woman sleeping comfortably in soft Indibeds bedding",
     },
     {
       title: "Design",
       text: "Colour is decided on a bed, not a thumbnail. Fabric chips and card dots change the study so the palette is not a surprise when the parcel arrives.",
+      image: "/seal/seal-design.jpg",
+      alt: "Family resting on a well-designed coordinated bed",
     },
     {
       title: "Elegance",
       text: "The seal still reads comfort, design, elegance, quality. Wedding sets can be deep maroon or quiet ivory. Neither has to shout.",
+      image: "/seal/seal-elegance.jpg",
+      alt: "Elegant emotional moment on a dressed bed",
     },
     {
       title: "Quality",
       text: "Every piece lists set contents, the size the price belongs to, and how to wash it. Reviews are not invented — they arrive when customers have bought.",
+      image: "/seal/seal-quality.jpg",
+      alt: "Hands folding fine cotton bedsheet with care",
     },
   ];
   return (
-    <section className="section section-band">
-      <div className="wrap">
-        <div className="section-head">
+    <section className="seal-section">
+      <div className="wrap seal-section__inner">
+        <header className="seal-section__head">
           <p className="eyebrow">See the Indibeds difference</p>
-          <h2>Four words on the seal</h2>
-          <p>
-            On the mark since {site.established} in {site.city}. This shop turns them into a clear size, price, and
-            shipping line — without invented ratings.
+          <h2 className="seal-section__title">Four words on the seal</h2>
+          <p className="seal-section__lede">
+            On the mark since {site.established} in {site.city}. Clear size, honest price, and a shipping line you
+            can trust — without invented ratings.
           </p>
-        </div>
-        <Stagger className="diff-grid">
-          {pillars.map((pillar) => (
+        </header>
+
+        <Stagger className="seal-section__grid">
+          {pillars.map((pillar, index) => (
             <StaggerItem key={pillar.title}>
-              <article className="diff-card h-full">
-                <h3>{pillar.title}</h3>
-                <p>{pillar.text}</p>
+              <article className="seal-card">
+                <div className="seal-card__media">
+                  <Image
+                    src={pillar.image}
+                    alt={pillar.alt}
+                    fill
+                    sizes="(max-width: 719px) 100vw, (max-width: 1099px) 50vw, 25vw"
+                    className="seal-card__img"
+                  />
+                  <span className="seal-card__veil" aria-hidden />
+                  <span className="seal-card__index" aria-hidden>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="seal-card__title">{pillar.title}</h3>
+                </div>
+                <p className="seal-card__text">{pillar.text}</p>
               </article>
             </StaggerItem>
           ))}
@@ -318,8 +295,17 @@ export function WhyTheSite() {
 export function StoreBand() {
   return (
     <section className="section wrap">
-      <div className="band">
-        <div>
+      <div className="band band--store">
+        <Image
+          src="/collections/store.jpg"
+          alt=""
+          fill
+          sizes="(max-width: 980px) 100vw, 1180px"
+          className="band__bg"
+          priority={false}
+        />
+        <span className="band__veil" aria-hidden />
+        <div className="band__copy">
           <p className="eyebrow">The 1500 Store</p>
           <h2>A considered bed, starting at an honest number.</h2>
           <p>
@@ -331,7 +317,7 @@ export function StoreBand() {
             Filter by cloth inside the room. Open a card for size and colour. Shipping still follows the same rule
             as the rest of the shop.
           </p>
-          <Link className="btn btn-solid" href="/the-1500-store">
+          <Link className="btn btn-solid band__cta" href="/the-1500-store">
             Enter The 1500 Store
           </Link>
         </div>
@@ -378,7 +364,7 @@ export function FabricGuide() {
   );
 }
 
-export function VisitStrip() {
+export function VisitStrip({ showContactCta = true }: { showContactCta?: boolean } = {}) {
   return (
     <section className="section wrap visit">
       <div>
@@ -406,9 +392,15 @@ export function VisitStrip() {
         </ul>
       </div>
       <div className="hero-actions">
-        <Link className="btn btn-solid" href="/contact">
-          Contact
-        </Link>
+        {showContactCta ? (
+          <Link className="btn btn-solid" href="/contact">
+            Contact
+          </Link>
+        ) : (
+          <a className="btn btn-solid" href={site.whatsapp} target="_blank" rel="noopener noreferrer">
+            WhatsApp
+          </a>
+        )}
         <Link className="btn btn-line" href="/about">
           About the house
         </Link>

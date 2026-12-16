@@ -921,37 +921,50 @@ export const heroPick: Record<FabricId, string> = {
   kids: "little-star",
 };
 
-export function getProduct(id: string) {
-  return products.find((product) => product.id === id);
+export function categoryInfo(id: string) {
+  return (
+    categoryMeta[id as CategoryId] ?? {
+      label: id
+        .split("-")
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(" "),
+      href: `/${id}`,
+      noun: "piece",
+    }
+  );
+}
+
+export function getProduct(id: string, list: Product[] = products) {
+  return list.find((product) => product.id === id);
 }
 
 export function productSizes(product: Product): SizeId[] {
   return product.sizes ?? bed;
 }
 
-export function heroLook(fabric: FabricId) {
-  const product = getProduct(heroPick[fabric]);
+export function heroLook(fabric: FabricId, list: Product[] = products) {
+  const product = getProduct(heroPick[fabric], list);
   if (!product) {
     throw new Error(`Missing hero cloth for ${fabric}`);
   }
   return { product, color: product.colors[0] };
 }
 
-export function productsFor(view: ShopView) {
-  if (view === "store") return products.filter((product) => product.price <= 1500);
-  return products.filter((product) => product.category === view);
+export function productsFor(view: ShopView, list: Product[] = products) {
+  if (view === "store") return list.filter((product) => product.price <= 1500);
+  return list.filter((product) => product.category === view);
 }
 
-export function relatedProducts(product: Product) {
-  return products
+export function relatedProducts(product: Product, list: Product[] = products) {
+  return list
     .filter((item) => item.category === product.category && item.id !== product.id)
     .slice(0, 3);
 }
 
-export function searchProducts(query: string) {
+export function searchProducts(query: string, list: Product[] = products) {
   const needle = query.trim().toLowerCase();
   if (needle.length < 2) return [];
-  return products.filter((product) => {
+  return list.filter((product) => {
     const haystack = [
       product.name,
       product.summary,

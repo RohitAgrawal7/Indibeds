@@ -1,10 +1,13 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/lib/catalog";
+import { listShopProducts } from "@/backend/products";
 import { PRODUCT_LINES } from "@/lib/product-lines";
 import { site } from "@/lib/site";
 
 const paths = [
   "",
+  "/sale",
+  "/wedding-specials",
+  "/new-arrivals",
   "/the-1500-store",
   ...PRODUCT_LINES.map((line) => line.href),
   "/about",
@@ -18,7 +21,8 @@ const paths = [
   "/checkout",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await listShopProducts();
   return [
     ...paths.map((path) => ({ url: `${site.domain}${path || "/"}` })),
     ...products.map((product) => ({ url: `${site.domain}/product/${product.id}` })),

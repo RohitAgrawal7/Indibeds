@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Figtree, Fraunces } from "next/font/google";
-import { CartDrawer } from "@/components/checkout-form";
-import { Footer, WhatsAppFloat } from "@/components/footer";
-import { Header } from "@/components/header";
-import { ProductModal } from "@/components/product-modal";
+import { Suspense } from "react";
+import { AppShell } from "@/components/app-shell";
+import { CatalogProvider } from "@/components/catalog-provider";
 import { StoreProvider, ThemeBoot } from "@/components/store";
 import { ToastHost } from "@/components/ui/toast";
+import { listShopProducts } from "@/backend/products";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -21,7 +21,7 @@ const sans = Figtree({
   display: "swap",
 });
 
-const themeBoot = `(function(){try{var k="indibeds-theme";var t=localStorage.getItem(k);if(t!=="light"&&t!=="dark"){t="light"}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){document.documentElement.dataset.theme="light"}})();`;
+const themeBoot = `(function(){try{var k="indibeds-theme";var t=localStorage.getItem(k);if(t!=="light"&&t!=="dark"){t="light"}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){document.documentElement.dataset.theme="light";document.documentElement.style.colorScheme="light"}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.domain),
@@ -58,40 +58,36 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   };
 
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="light"
+      data-scroll-behavior="smooth"
+      className={`${display.variable} ${sans.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         <ThemeBoot />
-        <StoreProvider>
-          <a className="skip" href="#content">
-            Skip to content
-          </a>
-          <p className="announce">
-            <span>
-              Free shipping on orders of ₹{site.freeShippingAt.toLocaleString("en-IN")} and above
-            </span>
-            <span className="announce-sep" aria-hidden="true">
-              |
-            </span>
-            <span>Cash on delivery available</span>
-            <span className="announce-sep" aria-hidden="true">
-              |
-            </span>
-            <span>Studio hours {site.hours}</span>
-          </p>
-          <Header />
-          <main id="content">{children}</main>
-          <Footer />
-          <ProductModal />
-          <CartDrawer />
-          <ToastHost />
-          <WhatsAppFloat />
-        </StoreProvider>
+        <Suspense>
+          <ShopRoot>{children}</ShopRoot>
+        </Suspense>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </body>
     </html>
+  );
+}
+
+async function ShopRoot({ children }: { children: React.ReactNode }) {
+  const catalog = await listShopProducts();
+  return (
+    <CatalogProvider products={catalog}>
+      <StoreProvider>
+        <AppShell>{children}</AppShell>
+        <ToastHost />
+      </StoreProvider>
+    </CatalogProvider>
   );
 }

@@ -3,7 +3,7 @@
 /**
  * HeroBanner
  * -----------------------------------------------------------------------------
- * Tall full-bleed carousel: photo first, simple copy — title, one line, one CTA.
+ * Tall full-bleed carousel: photo first, readable copy panel, staged text motion.
  */
 
 import Image from "next/image";
@@ -21,46 +21,63 @@ export type BannerSlide = {
   ctaHref: string;
   image: string;
   imageAlt: string;
-  overlay?: string;
 };
 
 const DEFAULT_SLIDES: BannerSlide[] = [
+  {
+    id: "wedding",
+    title: "Wedding Special",
+    line: "Royal ceremony rooms — every piece listed for the bridal bed.",
+    ctaLabel: "Shop wedding",
+    ctaHref: "/wedding-specials",
+    image: "/banners/hero-wedding-royal.jpg",
+    imageAlt: "Royal wedding bedroom with elegant ivory and gold bedding",
+  },
+  {
+    id: "comfort",
+    title: "Family Comfort",
+    line: "Soft nights for the whole house — cloth chosen for real sleep.",
+    ctaLabel: "Shop bedsheets",
+    ctaHref: "/solid-bedsheets",
+    image: "/banners/hero-family-emotion.jpg",
+    imageAlt: "Happy family sharing an emotional moment on premium bedsheets",
+  },
   {
     id: "festive",
     title: "The Festive Edit",
     line: "Season beds, clear sizes, cloth you can see.",
     ctaLabel: "Shop solids",
     ctaHref: "/solid-bedsheets",
-    image: "/banners/festive-v2.jpg",
-    imageAlt: "Festive bedroom with layered bedding",
-    overlay:
-      "linear-gradient(180deg, rgba(31,28,26,0.2) 0%, rgba(31,28,26,0.35) 45%, rgba(31,28,26,0.72) 100%)",
-  },
-  {
-    id: "1500",
-    title: "The 1500 Store",
-    line: "Honest starting numbers for everyday beds.",
-    ctaLabel: "Enter the store",
-    ctaHref: "/the-1500-store",
-    image: "/banners/store-v2.jpg",
-    imageAlt: "Clean everyday bed styling",
-    overlay:
-      "linear-gradient(180deg, rgba(31,28,26,0.18) 0%, rgba(31,28,26,0.32) 48%, rgba(31,28,26,0.7) 100%)",
-  },
-  {
-    id: "wedding",
-    title: "Wedding Special",
-    line: "Ceremony sets with every piece listed.",
-    ctaLabel: "Shop ethnic",
-    ctaHref: "/ethnic-bedsheets",
-    image: "/banners/wedding-v2.jpg",
-    imageAlt: "Soft wedding bed styling",
-    overlay:
-      "linear-gradient(180deg, rgba(31,28,26,0.22) 0%, rgba(31,28,26,0.4) 50%, rgba(31,28,26,0.74) 100%)",
+    image: "/banners/hero-festive-pattern.jpg",
+    imageAlt: "Woman seated on a premium festive bed with geometric block-print bedsheets",
   },
 ];
 
 const AUTO_MS = 6500;
+
+const copyParent = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.1, delayChildren: 0.12 },
+  },
+  exit: {
+    transition: { staggerChildren: 0.04, staggerDirection: -1 },
+  },
+};
+
+const copyItem = {
+  hidden: { opacity: 0, y: 22 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
+  },
+  exit: {
+    opacity: 0,
+    y: -12,
+    transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as const },
+  },
+};
 
 export default function HeroBanner({
   slides = DEFAULT_SLIDES,
@@ -112,39 +129,53 @@ export default function HeroBanner({
           <motion.article
             key={slide.id}
             className="hero-banner__slide"
-            initial={reduce ? false : { opacity: 0.25 }}
+            initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1, transition: easeOut }}
-            exit={reduce ? undefined : { opacity: 0, transition: { duration: 0.28 } }}
+            exit={reduce ? undefined : { opacity: 0, transition: { duration: 0.3 } }}
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${count}: ${slide.title}`}
           >
             <motion.div
               className="hero-banner__media"
-              initial={reduce ? false : { scale: 1.05 }}
-              animate={{ scale: 1, transition: { duration: reduce ? 0 : 6.5, ease: "linear" } }}
+              initial={reduce ? false : { scale: 1.04 }}
+              animate={{
+                scale: 1,
+                transition: { duration: reduce ? 0 : 7.2, ease: "linear" },
+              }}
             >
               <Image
                 src={slide.image}
                 alt={slide.imageAlt}
                 fill
                 priority={index === 0}
+                quality={92}
                 sizes="100vw"
                 className="hero-banner__image"
               />
             </motion.div>
-            <div
-              className="hero-banner__wash"
-              style={{ background: slide.overlay }}
-              aria-hidden
-            />
 
-            <div className="hero-banner__content">
-              <h1 className="hero-banner__title">{slide.title}</h1>
-              <p className="hero-banner__line">{slide.line}</p>
-              <Link href={slide.ctaHref} className="hero-banner__cta">
-                {slide.ctaLabel}
-              </Link>
-            </div>
+            <motion.div
+              className="hero-banner__content"
+              variants={reduce ? undefined : copyParent}
+              initial={reduce ? false : "hidden"}
+              animate="show"
+              exit={reduce ? undefined : "exit"}
+            >
+              <motion.p className="hero-banner__eyebrow" variants={reduce ? undefined : copyItem}>
+                Indibeds
+              </motion.p>
+              <motion.h1 className="hero-banner__title" variants={reduce ? undefined : copyItem}>
+                {slide.title}
+              </motion.h1>
+              <motion.p className="hero-banner__line" variants={reduce ? undefined : copyItem}>
+                {slide.line}
+              </motion.p>
+              <motion.div variants={reduce ? undefined : copyItem}>
+                <Link href={slide.ctaHref} className="hero-banner__cta">
+                  {slide.ctaLabel}
+                </Link>
+              </motion.div>
+            </motion.div>
           </motion.article>
         </AnimatePresence>
 

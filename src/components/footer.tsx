@@ -3,8 +3,25 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { helpNav, moreNav, shopNav, site } from "@/lib/site";
-import { IconWhatsApp } from "@/components/icons";
+import {
+  footerPolicyLinks,
+  footerQuickLinks,
+  popularSearches,
+  site,
+  socialLinks,
+} from "@/lib/site";
+import {
+  IconArrowRight,
+  IconFacebook,
+  IconInstagram,
+  IconWhatsApp,
+} from "@/components/icons";
+
+const socialIcon = {
+  instagram: IconInstagram,
+  facebook: IconFacebook,
+  whatsapp: IconWhatsApp,
+} as const;
 
 export function Footer() {
   const [email, setEmail] = useState("");
@@ -22,15 +39,47 @@ export function Footer() {
   }
 
   return (
-    <>
-      <section className="newsletter" aria-label="Studio updates">
-        <div className="wrap newsletter-inner">
-          <h2>Stay with the house</h2>
-          <p>
-            New cloth, wedding seasons, and The 1500 Store drops. No fake reviews — just word from{" "}
-            {site.city} when there is something to say.
+    <footer className="footer">
+      <div className="wrap foot-top">
+        <div className="foot-col">
+          <p className="foot-title">Quick links</p>
+          <ul>
+            {footerQuickLinks.map((item) => (
+              <li key={item.href + item.label}>
+                <Link href={item.href}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="foot-col">
+          <p className="foot-title">Policies</p>
+          <ul>
+            {footerPolicyLinks.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="foot-newsletter">
+          <div className="foot-brand-row">
+            <Image
+              src="/brand/logo-header.png"
+              alt="Indibeds — beauty in every thread"
+              width={440}
+              height={163}
+              sizes="240px"
+              className="site-logo site-logo--foot"
+            />
+          </div>
+          <h2 className="foot-news-title">Unlock exclusive updates and offers</h2>
+          <p className="foot-news-copy">
+            Subscribe for wedding edits, FOMO Sale drops, and The 1500 Store news from {site.city}. No
+            fake reviews — only word when there is something to say.
           </p>
-          <form className="newsletter-form" onSubmit={onNewsletter}>
+          <form className="foot-news-form" onSubmit={onNewsletter}>
             <label className="sr-only" htmlFor="newsletter-email">
               Email
             </label>
@@ -39,80 +88,63 @@ export function Footer() {
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="Your email"
+              placeholder="Enter your email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
-            <button className="btn" type="submit">
-              Subscribe
+            <button type="submit" aria-label="Subscribe">
+              <IconArrowRight className="icon" />
             </button>
           </form>
-          {note && <p className="note">{note}</p>}
-        </div>
-      </section>
-      <footer className="footer">
-        <div className="wrap foot-grid">
-          <div className="foot-brand">
-            <Image
-              src="/brand/logo.png"
-              alt="Indibeds"
-              width={160}
-              height={160}
-              className="h-auto w-[132px] bg-paper object-contain"
-            />
-            <p>{site.ring}</p>
-            <p>
-              {site.city}
-              <br />
-              {site.region}, {site.country}
-            </p>
-            <p>
-              <a href={`tel:${site.phoneTel}`}>{site.phoneDisplay}</a>
-              <br />
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-              <br />
-              {site.hours}
-            </p>
+          {note ? <p className="foot-note">{note}</p> : null}
+          <div className="foot-social" aria-label="Social">
+            {socialLinks.map((item) => {
+              const Icon = socialIcon[item.id];
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                  className="foot-social__btn"
+                >
+                  <Icon className="icon" />
+                </a>
+              );
+            })}
           </div>
-          <div>
-            <p className="foot-title">Shop</p>
-            <ul>
-              {shopNav.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href}>{item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="foot-title">House</p>
-            <ul>
-              {moreNav.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href}>{item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="foot-title">Help</p>
-            <ul>
-              {helpNav.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href}>{item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="wrap legal">
-          <p>
-            © {site.established}–2026 Indibeds. {site.tagline}.
+          <p className="foot-contact">
+            <a href={`tel:${site.phoneTel}`}>{site.phoneDisplay}</a>
+            {" · "}
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <br />
+            {site.city}, {site.region} · {site.hours}
           </p>
-          <p>A street address is not published. The studio is in {site.city}. Call before visiting.</p>
         </div>
-      </footer>
-    </>
+      </div>
+
+      <div className="wrap foot-searches">
+        <p className="foot-title">Popular searches</p>
+        <p className="foot-search-list">
+          {popularSearches.map((item, index) => (
+            <span key={item.href + item.label}>
+              {index > 0 ? <span className="foot-search-sep" aria-hidden="true"> | </span> : null}
+              <Link href={item.href}>{item.label}</Link>
+            </span>
+          ))}
+        </p>
+      </div>
+
+      <div className="foot-legal">
+        <div className="wrap foot-legal-inner">
+          <p>
+            © {site.established}–2026 Indibeds. {site.tagline}. Studio in {site.city}, {site.region}.
+          </p>
+          <p>A street address is not published. Call or WhatsApp before you plan a visit.</p>
+        </div>
+      </div>
+    </footer>
   );
 }
 

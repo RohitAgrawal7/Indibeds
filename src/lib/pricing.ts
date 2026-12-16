@@ -15,18 +15,19 @@ export function sizedPrice(base: number, size: SizeId) {
   return Math.round((base * factor) / 10) * 10;
 }
 
-export function wasPrice(price: number) {
+export function wasPrice(price: number, compareAt?: number) {
+  if (compareAt && compareAt > price) return compareAt;
   return Math.round(price * (1 + site.markup));
 }
 
-export function offPercent(price: number) {
-  const was = wasPrice(price);
+export function offPercent(price: number, compareAt?: number) {
+  const was = wasPrice(price, compareAt);
   if (was <= 0) return 0;
   return Math.round(((was - price) / was) * 100);
 }
 
-export function savedAmount(price: number) {
-  return wasPrice(price) - price;
+export function savedAmount(price: number, compareAt?: number) {
+  return wasPrice(price, compareAt) - price;
 }
 
 export function shippingFor(subtotal: number) {

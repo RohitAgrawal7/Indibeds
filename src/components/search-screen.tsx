@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ProductCard } from "@/components/product-card";
+import { useCatalog } from "@/components/catalog-provider";
 import { searchProducts } from "@/lib/catalog";
 
 export function SearchScreen() {
@@ -15,7 +16,8 @@ export function SearchScreen() {
     setTracked(initial);
     setValue(initial);
   }
-  const results = searchProducts(initial);
+  const catalog = useCatalog();
+  const results = searchProducts(initial, catalog);
 
   return (
     <div className="stack">

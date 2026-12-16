@@ -1,0 +1,1687 @@
+[
+  {
+    "id": "cotton-percale",
+    "name": "Everyday Cotton Percale",
+    "slug": "cotton-percale",
+    "categoryId": "solid-bedsheets",
+    "fabric": "cotton",
+    "tag": "Bestseller",
+    "price": 1499,
+    "compareAt": 2100,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276922631-5o6cqq.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276922631-5o6cqq.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276927201-54wv7u.jpg"
+    ],
+    "summary": "A cool, matte cotton for the bed you actually sleep in.",
+    "description": "A cool, matte cotton for the bed you actually sleep in.",
+    "includes": "1 flat bedsheet and 2 pillow covers",
+    "features": [
+      "Matte cotton weave that sleeps cooler than satin",
+      "Flat sheet with two matching pillow covers",
+      "Colour is the same cloth study on the sheet and the pillows",
+      "Single, double, and king, priced for the size you choose"
+    ],
+    "colors": [
+      {
+        "id": "ivory",
+        "name": "Ivory",
+        "hex": "#e7dcc8",
+        "pattern": "weave"
+      },
+      {
+        "id": "sand",
+        "name": "Sand",
+        "hex": "#d7b58a",
+        "pattern": "weave"
+      },
+      {
+        "id": "sage",
+        "name": "Sage",
+        "hex": "#b7c3ae",
+        "pattern": "weave"
+      },
+      {
+        "id": "indigo",
+        "name": "Indigo",
+        "hex": "#31456b",
+        "pattern": "weave"
+      },
+      {
+        "id": "white",
+        "name": "White",
+        "hex": "#f3f0e8",
+        "pattern": "weave"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:35:28.847Z"
+  },
+  {
+    "id": "hotel-satin",
+    "name": "Hotel Satin Sheen",
+    "slug": "hotel-satin",
+    "categoryId": "solid-bedsheets",
+    "fabric": "satin",
+    "tag": "",
+    "price": 1899,
+    "compareAt": 2650,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276941380-i9fc7j.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276941380-i9fc7j.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276945521-56gww7.jpg"
+    ],
+    "summary": "A smooth satin with a soft hotel shine.",
+    "description": "A smooth satin with a soft hotel shine.",
+    "includes": "1 flat bedsheet and 2 pillow covers",
+    "features": [
+      "Smooth satin with a soft sheen, not a harsh shine",
+      "Works well as a gift because the cloth looks dressed on its own",
+      "Pillow covers cut from the same colourway",
+      "Gentle wash keeps the surface even"
+    ],
+    "colors": [
+      {
+        "id": "champagne",
+        "name": "Champagne",
+        "hex": "#e4cfaa",
+        "pattern": "sheen"
+      },
+      {
+        "id": "blush",
+        "name": "Blush",
+        "hex": "#e3b7be",
+        "pattern": "sheen"
+      },
+      {
+        "id": "pewter",
+        "name": "Pewter",
+        "hex": "#c5ced6",
+        "pattern": "sheen"
+      },
+      {
+        "id": "midnight",
+        "name": "Midnight",
+        "hex": "#1e2a44",
+        "pattern": "sheen"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:35:46.888Z"
+  },
+  {
+    "id": "washed-linen",
+    "name": "Washed Linen Sheet",
+    "slug": "washed-linen",
+    "categoryId": "solid-bedsheets",
+    "fabric": "linen",
+    "tag": "",
+    "price": 2299,
+    "compareAt": 3200,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276958056-uiwzwy.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276958056-uiwzwy.jpg",
+      "/collections/comforters.jpg"
+    ],
+    "summary": "Airy linen with the crease left in.",
+    "description": "Airy linen with the crease left in.",
+    "includes": "1 flat bedsheet and 2 pillow covers",
+    "features": [
+      "Washed linen that starts softer than raw linen",
+      "Sleeps cool and gets better with washing",
+      "Crease is part of the finish",
+      "Four grounded colours: oat, stone, olive, clay"
+    ],
+    "colors": [
+      {
+        "id": "oat",
+        "name": "Oat",
+        "hex": "#d2c2a6",
+        "pattern": "linen"
+      },
+      {
+        "id": "stone",
+        "name": "Stone",
+        "hex": "#c4b8a4",
+        "pattern": "linen"
+      },
+      {
+        "id": "olive",
+        "name": "Olive",
+        "hex": "#8ea084",
+        "pattern": "linen"
+      },
+      {
+        "id": "clay",
+        "name": "Clay",
+        "hex": "#c48a72",
+        "pattern": "linen"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:36:05.011Z"
+  },
+  {
+    "id": "easy-micro",
+    "name": "Easy Microfiber Set",
+    "slug": "easy-micro",
+    "categoryId": "solid-bedsheets",
+    "fabric": "microfiber",
+    "tag": "",
+    "price": 999,
+    "compareAt": 1400,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276818129-ucg1w1.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276818129-ucg1w1.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276824390-iukjoq.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276831206-ynqt64.jpg"
+    ],
+    "summary": "A light, easy set for a bed that is changed often.",
+    "description": "A light, easy set for a bed that is changed often.",
+    "includes": "1 flat bedsheet and 2 pillow covers",
+    "features": [
+      "Light microfiber that dries faster than cotton",
+      "A practical guest-room and everyday set",
+      "Smooth hand, with very little texture",
+      "The single size starts under one thousand rupees"
+    ],
+    "colors": [
+      {
+        "id": "cloud",
+        "name": "Cloud",
+        "hex": "#e4e8ee",
+        "pattern": "smooth"
+      },
+      {
+        "id": "grey",
+        "name": "Grey",
+        "hex": "#c5c8ce",
+        "pattern": "smooth"
+      },
+      {
+        "id": "navy",
+        "name": "Navy",
+        "hex": "#2c3e55",
+        "pattern": "smooth"
+      },
+      {
+        "id": "petal",
+        "name": "Petal",
+        "hex": "#f0d5d8",
+        "pattern": "smooth"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:34:18.281Z"
+  },
+  {
+    "id": "winter-flannel",
+    "name": "Winter Flannel Sheet",
+    "slug": "winter-flannel",
+    "categoryId": "solid-bedsheets",
+    "fabric": "flannel",
+    "tag": "Winter warm",
+    "price": 1799,
+    "compareAt": 2500,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277052811-wbc7gk.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277052811-wbc7gk.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277056527-end3l8.jpg"
+    ],
+    "summary": "Brushed flannel for the months when cotton feels thin.",
+    "description": "Brushed flannel for the months when cotton feels thin.",
+    "includes": "1 flat bedsheet and 2 pillow covers",
+    "features": [
+      "Brushed surface that feels warm on contact",
+      "Meant for cooler nights, not peak summer",
+      "Softer after the first wash",
+      "Matching pillow covers in the same nap and colour"
+    ],
+    "colors": [
+      {
+        "id": "berry",
+        "name": "Berry",
+        "hex": "#7c3a4a",
+        "pattern": "flannel"
+      },
+      {
+        "id": "forest",
+        "name": "Forest",
+        "hex": "#3e5c4a",
+        "pattern": "flannel"
+      },
+      {
+        "id": "cream",
+        "name": "Cream",
+        "hex": "#efe4d4",
+        "pattern": "flannel"
+      },
+      {
+        "id": "charcoal",
+        "name": "Charcoal",
+        "hex": "#3a3a3c",
+        "pattern": "flannel"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:37:37.746Z"
+  },
+  {
+    "id": "little-star",
+    "name": "Little Star Sheet",
+    "slug": "little-star",
+    "categoryId": "trendy-prints",
+    "fabric": "kids",
+    "tag": "",
+    "price": 1299,
+    "compareAt": 1800,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277129230-x1aysd.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277129230-x1aysd.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277133752-m8ncqn.jpg"
+    ],
+    "summary": "A star-printed sheet for a child’s bed.",
+    "description": "A star-printed sheet for a child’s bed.",
+    "includes": "1 flat bedsheet and 2 pillow covers",
+    "features": [
+      "Star print on a light ground",
+      "Same size names as the rest of the sheet library",
+      "Wash before the first use",
+      "Also listed in the Kids room"
+    ],
+    "colors": [
+      {
+        "id": "sky",
+        "name": "Sky",
+        "hex": "#8eb7e0",
+        "pattern": "stars"
+      },
+      {
+        "id": "lemon",
+        "name": "Lemon",
+        "hex": "#f3e2a2",
+        "pattern": "stars"
+      },
+      {
+        "id": "lilac",
+        "name": "Lilac",
+        "hex": "#d7c6e6",
+        "pattern": "stars"
+      },
+      {
+        "id": "mint",
+        "name": "Mint",
+        "hex": "#b7dfd0",
+        "pattern": "stars"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:42:08.481Z"
+  },
+  {
+    "id": "evening-floral",
+    "name": "Evening Floral Satin",
+    "slug": "evening-floral",
+    "categoryId": "ethnic-bedsheets",
+    "fabric": "satin",
+    "tag": "",
+    "price": 2099,
+    "compareAt": 2950,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277188287-4sidqe.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277188287-4sidqe.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277193147-ogn9m2.jpg"
+    ],
+    "summary": "Satin with a small floral, for a bed that can take pattern.",
+    "description": "Satin with a small floral, for a bed that can take pattern.",
+    "includes": "1 flat bedsheet and 2 pillow covers",
+    "features": [
+      "Small floral on a satin ground",
+      "A step more dressed than the plain Hotel Satin",
+      "Four colours from rose to wine",
+      "Same size steps as the rest of the sheets"
+    ],
+    "colors": [
+      {
+        "id": "rose",
+        "name": "Rose",
+        "hex": "#e7c3c8",
+        "pattern": "floral"
+      },
+      {
+        "id": "wine",
+        "name": "Wine",
+        "hex": "#6e3040",
+        "pattern": "floral"
+      },
+      {
+        "id": "ivory-floral",
+        "name": "Ivory",
+        "hex": "#f3eadc",
+        "pattern": "floral"
+      },
+      {
+        "id": "sage-floral",
+        "name": "Sage",
+        "hex": "#d5e0d2",
+        "pattern": "floral"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:39:55.000Z"
+  },
+  {
+    "id": "block-cover",
+    "name": "Block Garden Cover",
+    "slug": "block-cover",
+    "categoryId": "bedspreads",
+    "fabric": "cotton",
+    "tag": "Bestseller",
+    "price": 1699,
+    "compareAt": 2400,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277270384-z7uz7x.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277270384-z7uz7x.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277273448-9mihk3.jpg"
+    ],
+    "summary": "A cotton bedcover with a block-printed garden.",
+    "description": "A cotton bedcover with a block-printed garden.",
+    "includes": "1 bedcover",
+    "features": [
+      "Cotton bedcover, meant to stay on the bed by day",
+      "Floral spaced like a block print",
+      "Light enough for an AC room with a sheet underneath",
+      "Does not include pillow covers — add a pair if you want the bed finished"
+    ],
+    "colors": [
+      {
+        "id": "garden",
+        "name": "Garden",
+        "hex": "#f0d9c8",
+        "pattern": "floral"
+      },
+      {
+        "id": "indigo-garden",
+        "name": "Indigo",
+        "hex": "#243656",
+        "pattern": "floral"
+      },
+      {
+        "id": "marigold",
+        "name": "Marigold",
+        "hex": "#f0d7a4",
+        "pattern": "floral"
+      },
+      {
+        "id": "leaf",
+        "name": "Leaf",
+        "hex": "#d5e2cc",
+        "pattern": "floral"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:41:14.645Z"
+  },
+  {
+    "id": "linen-coverlet",
+    "name": "Linen Coverlet",
+    "slug": "linen-coverlet",
+    "categoryId": "bedspreads",
+    "fabric": "linen",
+    "tag": "",
+    "price": 2499,
+    "compareAt": 3500,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277302348-y4zgnm.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277302348-y4zgnm.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277305814-o8244n.jpg"
+    ],
+    "summary": "A washed linen coverlet with almost no decoration.",
+    "description": "A washed linen coverlet with almost no decoration.",
+    "includes": "1 linen coverlet",
+    "features": [
+      "Washed linen, plain face",
+      "A day cover and a light night layer",
+      "Texture does the decorating",
+      "The heaviest-looking calm piece in the cover library"
+    ],
+    "colors": [
+      {
+        "id": "flax",
+        "name": "Flax",
+        "hex": "#e4d5bf",
+        "pattern": "linen"
+      },
+      {
+        "id": "mist",
+        "name": "Mist",
+        "hex": "#d5d0c6",
+        "pattern": "linen"
+      },
+      {
+        "id": "moss",
+        "name": "Moss",
+        "hex": "#7f8f78",
+        "pattern": "linen"
+      },
+      {
+        "id": "sand-linen",
+        "name": "Sand",
+        "hex": "#c8ae8e",
+        "pattern": "linen"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:41:46.981Z"
+  },
+  {
+    "id": "flannel-cover",
+    "name": "Flannel Bedcover",
+    "slug": "flannel-cover",
+    "categoryId": "bedspreads",
+    "fabric": "flannel",
+    "tag": "Winter warm",
+    "price": 1999,
+    "compareAt": 2800,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277285496-dsyk2o.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277285496-dsyk2o.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277288560-aulqhk.jpg"
+    ],
+    "summary": "A brushed cover for cold rooms and winter guests.",
+    "description": "A brushed cover for cold rooms and winter guests.",
+    "includes": "1 flannel bedcover",
+    "features": [
+      "Brushed flannel nap",
+      "A middle weight between a sheet and a heavy comforter",
+      "Winter colours plus a cream",
+      "Air it after washing so the nap stays even"
+    ],
+    "colors": [
+      {
+        "id": "plum",
+        "name": "Plum",
+        "hex": "#6a3a4a",
+        "pattern": "flannel"
+      },
+      {
+        "id": "pine",
+        "name": "Pine",
+        "hex": "#2f4a3c",
+        "pattern": "flannel"
+      },
+      {
+        "id": "oat-flannel",
+        "name": "Oat",
+        "hex": "#e7d7c4",
+        "pattern": "flannel"
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "hex": "#4a4e55",
+        "pattern": "flannel"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:41:29.443Z"
+  },
+  {
+    "id": "maroon-shaadi",
+    "name": "Maroon & Gold Shaadi Set",
+    "slug": "maroon-shaadi",
+    "categoryId": "ethnic-bedsheets",
+    "fabric": "satin",
+    "tag": "Wedding edit",
+    "price": 3499,
+    "compareAt": 4900,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277228643-bdbnuf.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277228643-bdbnuf.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277233402-hyf1kb.jpg"
+    ],
+    "summary": "Deep maroon satin with a gold paisley, for the wedding bed.",
+    "description": "Deep maroon satin with a gold paisley, for the wedding bed.",
+    "includes": "1 bedsheet, 1 bedcover, 2 pillow covers, and 2 cushion covers",
+    "features": [
+      "Maroon satin with a gold paisley study",
+      "Sheet, cover, pillows, and two cushions in one set",
+      "Made to be seen on the wedding bed and in photographs",
+      "Custom lettering is arranged with the studio, not in this checkout"
+    ],
+    "colors": [
+      {
+        "id": "maroon",
+        "name": "Maroon gold",
+        "hex": "#6e2433",
+        "pattern": "paisley"
+      },
+      {
+        "id": "rania",
+        "name": "Rani",
+        "hex": "#a33b5b",
+        "pattern": "paisley"
+      },
+      {
+        "id": "mehndi",
+        "name": "Mehndi",
+        "hex": "#8c6a32",
+        "pattern": "paisley"
+      },
+      {
+        "id": "ivory-gold",
+        "name": "Ivory gold",
+        "hex": "#f0e2c8",
+        "pattern": "paisley"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:40:34.811Z"
+  },
+  {
+    "id": "blush-bridal",
+    "name": "Blush Bridal Cotton",
+    "slug": "blush-bridal",
+    "categoryId": "ethnic-bedsheets",
+    "fabric": "cotton",
+    "tag": "Wedding edit",
+    "price": 2899,
+    "compareAt": 4050,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277167656-vo1bv5.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277167656-vo1bv5.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277172258-hnvanf.jpg"
+    ],
+    "summary": "A softer wedding bed in blush cotton and a small floral.",
+    "description": "A softer wedding bed in blush cotton and a small floral.",
+    "includes": "1 bedsheet, 1 bedcover, and 2 pillow covers",
+    "features": [
+      "Blush cotton with a small floral",
+      "A lighter wedding bed that is still clearly dressed",
+      "Usable after the ceremony, not only on the day",
+      "Sheet, cover, and pillow covers together"
+    ],
+    "colors": [
+      {
+        "id": "blush-bridal",
+        "name": "Blush",
+        "hex": "#f0cfcb",
+        "pattern": "floral"
+      },
+      {
+        "id": "peach",
+        "name": "Peach",
+        "hex": "#f0d2b8",
+        "pattern": "floral"
+      },
+      {
+        "id": "lilac-bridal",
+        "name": "Lilac",
+        "hex": "#e0d4ea",
+        "pattern": "floral"
+      },
+      {
+        "id": "white-floral",
+        "name": "White",
+        "hex": "#f7f1ea",
+        "pattern": "floral"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:39:33.844Z"
+  },
+  {
+    "id": "ivory-ceremony",
+    "name": "Ivory Ceremony Linen",
+    "slug": "ivory-ceremony",
+    "categoryId": "ethnic-bedsheets",
+    "fabric": "linen",
+    "tag": "Wedding edit",
+    "price": 3999,
+    "compareAt": 5600,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277208301-ffaebm.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277208301-ffaebm.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277212915-p171tl.jpg"
+    ],
+    "summary": "Ivory linen for a ceremony that wants texture, not shine.",
+    "description": "Ivory linen for a ceremony that wants texture, not shine.",
+    "includes": "1 bedsheet, 1 coverlet, 2 pillow covers, and 1 lumbar cushion",
+    "features": [
+      "Ivory washed linen through the set",
+      "Texture instead of a heavy print",
+      "Includes a lumbar cushion for the front of the bed",
+      "A calm choice when the room is already ornate"
+    ],
+    "colors": [
+      {
+        "id": "ivory-linen",
+        "name": "Ivory",
+        "hex": "#f3eadc",
+        "pattern": "linen"
+      },
+      {
+        "id": "champagne-linen",
+        "name": "Champagne",
+        "hex": "#e7d3b0",
+        "pattern": "linen"
+      },
+      {
+        "id": "pale-sage",
+        "name": "Pale sage",
+        "hex": "#d5e0d0",
+        "pattern": "linen"
+      },
+      {
+        "id": "warm-stone",
+        "name": "Warm stone",
+        "hex": "#e0d2c4",
+        "pattern": "linen"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:40:14.627Z"
+  },
+  {
+    "id": "pastel-couple",
+    "name": "Pastel Couple Set",
+    "slug": "pastel-couple",
+    "categoryId": "ethnic-bedsheets",
+    "fabric": "microfiber",
+    "tag": "",
+    "price": 2499,
+    "compareAt": 3500,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277247561-jyw6u9.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277247561-jyw6u9.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277250544-9aw987.jpg"
+    ],
+    "summary": "A pastel set for a couple’s room and a smaller celebration.",
+    "description": "A pastel set for a couple’s room and a smaller celebration.",
+    "includes": "1 bedsheet, 1 bedcover, and 2 pillow covers",
+    "features": [
+      "Pastel dot print on microfiber",
+      "A smaller celebration, or the bed you come home to",
+      "Easier care than linen or heavy satin",
+      "Sheet, cover, and pillows in one price"
+    ],
+    "colors": [
+      {
+        "id": "mint-dot",
+        "name": "Mint",
+        "hex": "#d7efe4",
+        "pattern": "dots"
+      },
+      {
+        "id": "sky-dot",
+        "name": "Sky",
+        "hex": "#d4e4f5",
+        "pattern": "dots"
+      },
+      {
+        "id": "lilac-dot",
+        "name": "Lilac",
+        "hex": "#e6dff0",
+        "pattern": "dots"
+      },
+      {
+        "id": "cream-dot",
+        "name": "Cream",
+        "hex": "#f6efe2",
+        "pattern": "dots"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:40:52.234Z"
+  },
+  {
+    "id": "summer-dohar",
+    "name": "Summer Cotton Dohar",
+    "slug": "summer-dohar",
+    "categoryId": "single-dohars",
+    "fabric": "cotton",
+    "tag": "Bestseller",
+    "price": 1499,
+    "compareAt": 2100,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276894526-qo3df9.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276894526-qo3df9.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276898571-ez7qyz.jpg"
+    ],
+    "summary": "The light cotton quilt you actually use under the AC.",
+    "description": "The light cotton quilt you actually use under the AC.",
+    "includes": "1 cotton dohar",
+    "features": [
+      "Light cotton fill and a cotton face",
+      "The layer between a sheet and a comforter",
+      "Made for AC rooms and mild nights",
+      "Single size is ₹1,499, so shipping on that piece alone is free"
+    ],
+    "colors": [
+      {
+        "id": "ivory-dohar",
+        "name": "Ivory",
+        "hex": "#f0e6d6",
+        "pattern": "weave"
+      },
+      {
+        "id": "sage-dohar",
+        "name": "Sage",
+        "hex": "#c5d0bc",
+        "pattern": "weave"
+      },
+      {
+        "id": "blue-dohar",
+        "name": "Blue",
+        "hex": "#c9d6e4",
+        "pattern": "weave"
+      },
+      {
+        "id": "sand-dohar",
+        "name": "Sand",
+        "hex": "#e0c7a4",
+        "pattern": "weave"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:34:59.928Z"
+  },
+  {
+    "id": "ac-dohar",
+    "name": "Light AC Dohar",
+    "slug": "ac-dohar",
+    "categoryId": "single-dohars",
+    "fabric": "microfiber",
+    "tag": "",
+    "price": 1399,
+    "compareAt": 1700,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276876343-i5gt8b.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276876343-i5gt8b.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276880892-azi7nl.jpg"
+    ],
+    "summary": "A thinner dohar for strong air-conditioning.and more..",
+    "description": "A thinner dohar for strong air-conditioning.",
+    "includes": "1 light dohar",
+    "features": [
+      "Thinner than the Summer Cotton Dohar",
+      "Microfiber face that dries quickly",
+      "For strong AC, not for an open winter night",
+      "Single size sits comfortably inside The 1500 Store"
+    ],
+    "colors": [
+      {
+        "id": "cloud-dohar",
+        "name": "Cloud",
+        "hex": "#e7ebf0",
+        "pattern": "smooth"
+      },
+      {
+        "id": "grey-dohar",
+        "name": "Grey",
+        "hex": "#cfd3d8",
+        "pattern": "smooth"
+      },
+      {
+        "id": "navy-dohar",
+        "name": "Navy",
+        "hex": "#31445f",
+        "pattern": "smooth"
+      },
+      {
+        "id": "blush-dohar",
+        "name": "Blush",
+        "hex": "#f3ddd9",
+        "pattern": "smooth"
+      },
+      {
+        "id": "ivory",
+        "name": "Ivory",
+        "hex": "#e7dcc8",
+        "pattern": "linen"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:34:43.179Z"
+  },
+  {
+    "id": "courtyard-dohar",
+    "name": "Courtyard Print Dohar",
+    "slug": "courtyard-dohar",
+    "categoryId": "double-dohars",
+    "fabric": "cotton",
+    "tag": "",
+    "price": 1649,
+    "compareAt": 2300,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277087446-7ti0x8.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277087446-7ti0x8.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277091840-j91jny.jpg"
+    ],
+    "summary": "A cotton dohar with an ikat-like courtyard print.",
+    "description": "A cotton dohar with an ikat-like courtyard print.",
+    "includes": "1 printed cotton dohar",
+    "features": [
+      "Cotton dohar with an ikat-like print",
+      "Light enough to sleep under",
+      "Looks considered when it is folded on the bed by day",
+      "A print option if the plain summer dohar feels too quiet"
+    ],
+    "colors": [
+      {
+        "id": "indigo-ikat",
+        "name": "Indigo",
+        "hex": "#d9e0ea",
+        "pattern": "ikat"
+      },
+      {
+        "id": "madder",
+        "name": "Madder",
+        "hex": "#f0d0c8",
+        "pattern": "ikat"
+      },
+      {
+        "id": "turmeric",
+        "name": "Turmeric",
+        "hex": "#f3e2b8",
+        "pattern": "ikat"
+      },
+      {
+        "id": "leaf-ikat",
+        "name": "Leaf",
+        "hex": "#d7e3d4",
+        "pattern": "ikat"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:38:13.116Z"
+  },
+  {
+    "id": "winter-dohar",
+    "name": "Quilted Winter Dohar",
+    "slug": "winter-dohar",
+    "categoryId": "double-dohars",
+    "fabric": "flannel",
+    "tag": "Winter warm",
+    "price": 1899,
+    "compareAt": 2650,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277103782-ivtp69.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277103782-ivtp69.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277107471-a8ph4m.jpg"
+    ],
+    "summary": "A quilted, brushed dohar for real cold.",
+    "description": "A quilted, brushed dohar for real cold.",
+    "includes": "1 quilted flannel dohar",
+    "features": [
+      "Brushed face and a quilted body",
+      "Warmer than the summer and AC dohars",
+      "Still a dohar, not a heavy box comforter",
+      "Winter tag, so it is easy to find when the weather turns"
+    ],
+    "colors": [
+      {
+        "id": "wine-quilt",
+        "name": "Wine",
+        "hex": "#7a3544",
+        "pattern": "flannel"
+      },
+      {
+        "id": "forest-quilt",
+        "name": "Forest",
+        "hex": "#355544",
+        "pattern": "flannel"
+      },
+      {
+        "id": "camel",
+        "name": "Camel",
+        "hex": "#c9a27a",
+        "pattern": "flannel"
+      },
+      {
+        "id": "charcoal-quilt",
+        "name": "Charcoal",
+        "hex": "#3e4248",
+        "pattern": "flannel"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:38:29.086Z"
+  },
+  {
+    "id": "all-season",
+    "name": "All-season Comforter",
+    "slug": "all-season",
+    "categoryId": "comforters",
+    "fabric": "microfiber",
+    "tag": "Bestseller",
+    "price": 2199,
+    "compareAt": 3100,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277376853-jif0qj.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277376853-jif0qj.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277380959-7nw1u3.jpg"
+    ],
+    "summary": "The comforter that can stay on the bed for most of the year.",
+    "description": "The comforter that can stay on the bed for most of the year.",
+    "includes": "1 comforter",
+    "features": [
+      "Middle weight for AC rooms and mild winters",
+      "Smooth microfiber shell",
+      "The usual first comforter in the house",
+      "Use a cover if you want to wash the outer cloth more often"
+    ],
+    "colors": [
+      {
+        "id": "white-comfort",
+        "name": "White",
+        "hex": "#f4f1ea",
+        "pattern": "smooth"
+      },
+      {
+        "id": "grey-comfort",
+        "name": "Grey",
+        "hex": "#d5d8de",
+        "pattern": "smooth"
+      },
+      {
+        "id": "navy-comfort",
+        "name": "Navy",
+        "hex": "#2d3c55",
+        "pattern": "smooth"
+      },
+      {
+        "id": "sand-comfort",
+        "name": "Sand",
+        "hex": "#e6d3b4",
+        "pattern": "smooth"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:43:01.840Z"
+  },
+  {
+    "id": "hotel-weight",
+    "name": "Hotel Weight Comforter",
+    "slug": "hotel-weight",
+    "categoryId": "comforters",
+    "fabric": "cotton",
+    "tag": "",
+    "price": 2799,
+    "compareAt": 3900,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277405915-iqg9ak.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277405915-iqg9ak.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277409685-aeag5a.jpg"
+    ],
+    "summary": "A cotton-shell comforter with the weight of a hotel bed.",
+    "description": "A cotton-shell comforter with the weight of a hotel bed.",
+    "includes": "1 cotton-shell comforter",
+    "features": [
+      "Cotton shell, fuller than the all-season microfiber",
+      "A hotel-like loft without a shiny face",
+      "Warm enough for cool nights, still usable under AC",
+      "Shake it out when you make the bed so the fill sits even"
+    ],
+    "colors": [
+      {
+        "id": "ivory-hotel",
+        "name": "Ivory",
+        "hex": "#f3eadc",
+        "pattern": "weave"
+      },
+      {
+        "id": "stone-hotel",
+        "name": "Stone",
+        "hex": "#d9d0c4",
+        "pattern": "weave"
+      },
+      {
+        "id": "sage-hotel",
+        "name": "Sage",
+        "hex": "#c9d2c2",
+        "pattern": "weave"
+      },
+      {
+        "id": "white-hotel",
+        "name": "White",
+        "hex": "#f7f4ee",
+        "pattern": "weave"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:43:32.410Z"
+  },
+  {
+    "id": "heavy-winter",
+    "name": "Heavy Winter Comforter",
+    "slug": "heavy-winter",
+    "categoryId": "comforters",
+    "fabric": "flannel",
+    "tag": "Winter warm",
+    "price": 3299,
+    "compareAt": 4600,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277390553-fjydy2.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277390553-fjydy2.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277394500-iuysox.jpg"
+    ],
+    "summary": "The heavy one, for cold rooms and hill winters.",
+    "description": "The heavy one, for cold rooms and hill winters.",
+    "includes": "1 heavy comforter",
+    "features": [
+      "Fullest loft in the comforter row",
+      "Brushed shell for the first touch",
+      "For cold rooms, not for April in the plains",
+      "Give it space in the cupboard so the loft is not crushed all year"
+    ],
+    "colors": [
+      {
+        "id": "burgundy",
+        "name": "Burgundy",
+        "hex": "#6b2e3c",
+        "pattern": "flannel"
+      },
+      {
+        "id": "deep-forest",
+        "name": "Deep forest",
+        "hex": "#24382e",
+        "pattern": "flannel"
+      },
+      {
+        "id": "oatmeal",
+        "name": "Oatmeal",
+        "hex": "#e6d5c0",
+        "pattern": "flannel"
+      },
+      {
+        "id": "ink-winter",
+        "name": "Ink",
+        "hex": "#2c3038",
+        "pattern": "flannel"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:43:15.993Z"
+  },
+  {
+    "id": "satin-box",
+    "name": "Satin Box Comforter",
+    "slug": "satin-box",
+    "categoryId": "comforters",
+    "fabric": "satin",
+    "tag": "",
+    "price": 3599,
+    "compareAt": 5050,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277421815-oo79ee.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277421815-oo79ee.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277426041-8r5x4j.jpg"
+    ],
+    "summary": "A box-quilted satin comforter for a formal bed.",
+    "description": "A box-quilted satin comforter for a formal bed.",
+    "includes": "1 box-quilted satin comforter",
+    "features": [
+      "Satin face with box quilting",
+      "Fill stays in place so the bed looks even",
+      "The formal comforter, closest to the wedding sets",
+      "Use a low iron on the reverse only if a square needs it"
+    ],
+    "colors": [
+      {
+        "id": "champagne-box",
+        "name": "Champagne",
+        "hex": "#ecd9b8",
+        "pattern": "sheen"
+      },
+      {
+        "id": "silver",
+        "name": "Silver",
+        "hex": "#d5dbe2",
+        "pattern": "sheen"
+      },
+      {
+        "id": "blush-box",
+        "name": "Blush",
+        "hex": "#f0d0d4",
+        "pattern": "sheen"
+      },
+      {
+        "id": "midnight-box",
+        "name": "Midnight",
+        "hex": "#1a2744",
+        "pattern": "sheen"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:43:47.693Z"
+  },
+  {
+    "id": "cotton-pillow",
+    "name": "Cotton Pillow Cover Pair",
+    "slug": "cotton-pillow",
+    "categoryId": "pillows-cushions",
+    "fabric": "cotton",
+    "tag": "",
+    "price": 549,
+    "compareAt": 750,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276477117-8ede37.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276477117-8ede37.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276466354-9rndi9.jpg"
+    ],
+    "summary": "Two cotton covers for the pillows you already own.",
+    "description": "Two cotton covers for the pillows you already own.",
+    "includes": "2 pillow covers",
+    "features": [
+      "Sold as a pair",
+      "About 18 × 27 inches each",
+      "Cotton weave to sit with the cotton sheets",
+      "Envelope opening, so there is no zip against the cheek"
+    ],
+    "colors": [
+      {
+        "id": "ivory-p",
+        "name": "Ivory",
+        "hex": "#e7dcc8",
+        "pattern": "weave"
+      },
+      {
+        "id": "sand-p",
+        "name": "Sand",
+        "hex": "#d7b58a",
+        "pattern": "weave"
+      },
+      {
+        "id": "sage-p",
+        "name": "Sage",
+        "hex": "#b7c3ae",
+        "pattern": "weave"
+      },
+      {
+        "id": "indigo-p",
+        "name": "Indigo",
+        "hex": "#31456b",
+        "pattern": "weave"
+      }
+    ],
+    "sizes": [
+      "standard"
+    ],
+    "sizeDetail": "A pair of covers, about 18 × 27 inches each.",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:28:07.800Z"
+  },
+  {
+    "id": "satin-pillow",
+    "name": "Satin Pillow Cover Pair",
+    "slug": "satin-pillow",
+    "categoryId": "pillows-cushions",
+    "fabric": "satin",
+    "tag": "",
+    "price": 749,
+    "compareAt": 1050,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276497356-ie4wuw.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276497356-ie4wuw.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276502218-5yfnd1.jpg"
+    ],
+    "summary": "Two satin covers when the bed should match a sheen sheet.",
+    "description": "Two satin covers when the bed should match a sheen sheet.",
+    "includes": "2 pillow covers",
+    "features": [
+      "Satin pair for sheen sheets and wedding sets",
+      "About 18 × 27 inches each",
+      "Envelope opening",
+      "Wash cold, with the sheet, on a gentle cycle"
+    ],
+    "colors": [
+      {
+        "id": "champagne-p",
+        "name": "Champagne",
+        "hex": "#e4cfaa",
+        "pattern": "sheen"
+      },
+      {
+        "id": "blush-p",
+        "name": "Blush",
+        "hex": "#e3b7be",
+        "pattern": "sheen"
+      },
+      {
+        "id": "pewter-p",
+        "name": "Pewter",
+        "hex": "#c5ced6",
+        "pattern": "sheen"
+      },
+      {
+        "id": "midnight-p",
+        "name": "Midnight",
+        "hex": "#1e2a44",
+        "pattern": "sheen"
+      }
+    ],
+    "sizes": [
+      "standard"
+    ],
+    "sizeDetail": "A pair of covers, about 18 × 27 inches each.",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:28:24.793Z"
+  },
+  {
+    "id": "star-pillow",
+    "name": "Star Pillow Cover Pair",
+    "slug": "star-pillow",
+    "categoryId": "pillows-cushions",
+    "fabric": "kids",
+    "tag": "",
+    "price": 599,
+    "compareAt": 850,
+    "image": "/collections/pillows.jpg",
+    "images": [
+      "/collections/pillows.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276520223-ne3bg1.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276516047-zej2oq.jpg"
+    ],
+    "summary": "Star covers to match the Little Star sheet.",
+    "description": "Star covers to match the Little Star sheet.",
+    "includes": "2 pillow covers",
+    "features": [
+      "Star print, matching the Little Star sheet",
+      "A pair, about 18 × 27 inches each",
+      "Wash before first use",
+      "Listed with Kids as well as pillow covers"
+    ],
+    "colors": [
+      {
+        "id": "sky-p",
+        "name": "Sky",
+        "hex": "#8eb7e0",
+        "pattern": "stars"
+      },
+      {
+        "id": "lemon-p",
+        "name": "Lemon",
+        "hex": "#f3e2a2",
+        "pattern": "stars"
+      },
+      {
+        "id": "lilac-p",
+        "name": "Lilac",
+        "hex": "#d7c6e6",
+        "pattern": "stars"
+      },
+      {
+        "id": "mint-p",
+        "name": "Mint",
+        "hex": "#b7dfd0",
+        "pattern": "stars"
+      }
+    ],
+    "sizes": [
+      "standard"
+    ],
+    "sizeDetail": "A pair of covers, about 18 × 27 inches each.",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:28:42.107Z"
+  },
+  {
+    "id": "square-cushion",
+    "name": "Square Cushion Cover",
+    "slug": "square-cushion",
+    "categoryId": "cushion-covers",
+    "fabric": "cotton",
+    "tag": "",
+    "price": 499,
+    "compareAt": 700,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277004231-xgxbo8.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277004231-xgxbo8.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277009757-w765r7.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277013822-8p8umf.jpg"
+    ],
+    "summary": "One square cotton cover with an ikat-like mark.",
+    "description": "One square cotton cover with an ikat-like mark.",
+    "includes": "1 cushion cover",
+    "features": [
+      "About 16 × 16 inches",
+      "Cover only — the pad is not included",
+      "Cotton with an ikat-like study",
+      "A small price, useful with any of the plain sheets"
+    ],
+    "colors": [
+      {
+        "id": "indigo-c",
+        "name": "Indigo",
+        "hex": "#d5deea",
+        "pattern": "ikat"
+      },
+      {
+        "id": "madder-c",
+        "name": "Madder",
+        "hex": "#f0d2cb",
+        "pattern": "ikat"
+      },
+      {
+        "id": "leaf-c",
+        "name": "Leaf",
+        "hex": "#d5e4d4",
+        "pattern": "ikat"
+      },
+      {
+        "id": "gold-c",
+        "name": "Gold",
+        "hex": "#f0ddb0",
+        "pattern": "ikat"
+      }
+    ],
+    "sizes": [
+      "standard"
+    ],
+    "sizeDetail": "One square cover, about 16 × 16 inches. The cushion pad is separate.",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:36:56.496Z"
+  },
+  {
+    "id": "ceremony-lumbar",
+    "name": "Ceremony Lumbar Cushion",
+    "slug": "ceremony-lumbar",
+    "categoryId": "cushion-covers",
+    "fabric": "satin",
+    "tag": "",
+    "price": 899,
+    "compareAt": 1250,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276984804-qrj3q9.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276984804-qrj3q9.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276989785-jma1wi.jpg"
+    ],
+    "summary": "A long satin cushion for the front of a dressed bed.",
+    "description": "A long satin cushion for the front of a dressed bed.",
+    "includes": "1 lumbar cushion cover",
+    "features": [
+      "About 12 × 22 inches",
+      "Cover only",
+      "Satin paisley, in the wedding colour language",
+      "Place it in front of the sleeping pillows"
+    ],
+    "colors": [
+      {
+        "id": "maroon-l",
+        "name": "Maroon",
+        "hex": "#6e2433",
+        "pattern": "paisley"
+      },
+      {
+        "id": "ivory-l",
+        "name": "Ivory",
+        "hex": "#f0e2c8",
+        "pattern": "paisley"
+      },
+      {
+        "id": "rani-l",
+        "name": "Rani",
+        "hex": "#a33b5b",
+        "pattern": "paisley"
+      },
+      {
+        "id": "gold-l",
+        "name": "Gold",
+        "hex": "#c6a15b",
+        "pattern": "paisley"
+      }
+    ],
+    "sizes": [
+      "standard"
+    ],
+    "sizeDetail": "One lumbar cover, about 12 × 22 inches. The pad is separate.",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:36:31.528Z"
+  },
+  {
+    "id": "nursery-cloud",
+    "name": "Nursery Cloud Set",
+    "slug": "nursery-cloud",
+    "categoryId": "trendy-prints",
+    "fabric": "kids",
+    "tag": "",
+    "price": 1499,
+    "compareAt": 2100,
+    "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277344954-l515hb.jpg",
+    "images": [
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277344954-l515hb.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277348565-ihgf42.jpg"
+    ],
+    "summary": "A dotted set for a nursery or a first single bed.",
+    "description": "A dotted set for a nursery or a first single bed.",
+    "includes": "1 bedsheet, 1 duvet cover, and 2 pillow covers",
+    "features": [
+      "Dot print, lighter than the star sheet",
+      "Sheet, duvet cover, and two pillow covers",
+      "Single size is ₹1,499",
+      "Wash before the first night"
+    ],
+    "colors": [
+      {
+        "id": "cloud-k",
+        "name": "Cloud",
+        "hex": "#e7eef6",
+        "pattern": "dots"
+      },
+      {
+        "id": "mint-k",
+        "name": "Mint",
+        "hex": "#d5f0e4",
+        "pattern": "dots"
+      },
+      {
+        "id": "lemon-k",
+        "name": "Lemon",
+        "hex": "#f8efc4",
+        "pattern": "dots"
+      },
+      {
+        "id": "lilac-k",
+        "name": "Lilac",
+        "hex": "#efe6f6",
+        "pattern": "dots"
+      }
+    ],
+    "sizes": [
+      "single",
+      "double",
+      "king"
+    ],
+    "sizeDetail": "",
+    "care": "",
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-14T19:42:29.340Z"
+  }
+]

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Crumbs } from "@/components/blocks";
+import { FabricGuide, OrderFacts, WhyTheSite } from "@/components/home-sections";
 import { PRODUCT_LINES } from "@/lib/product-lines";
 import { site } from "@/lib/site";
 import { inr } from "@/lib/pricing";
@@ -66,6 +67,10 @@ export default function AboutPage() {
           <Link href="/contact">Contact</Link>
         </p>
       </div>
+
+      <OrderFacts />
+      <WhyTheSite />
+      <FabricGuide />
     </article>
   );
 }

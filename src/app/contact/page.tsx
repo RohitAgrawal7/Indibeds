@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
+import { VisitStrip } from "@/components/home-sections";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -38,6 +39,8 @@ export default function ContactPage() {
         </div>
         <ContactForm />
       </div>
+
+      <VisitStrip showContactCta={false} />
     </article>
   );
 }
