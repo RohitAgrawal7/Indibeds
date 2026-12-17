@@ -11,16 +11,21 @@ class CategoriesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return RemoteListPage(
       api: api,
-      path: '/api/admin/categories?tree=1',
+      path: '/api/admin/categories',
       kicker: 'Catalog',
       title: 'Categories',
-      lead: 'Parent rooms and the collections under them.',
+      lead:
+          'Organize collections, imagery, descriptions, and storefront visibility.',
       editorType: 'category',
       titleOf: (item) => adminText(item, ['name']),
       subtitleOf: (item) {
         final children = item['children'];
         final count = children is List ? children.length : 0;
-        return '${adminText(item, ['slug'])} · $count child lines';
+        final visibility = item['published'] == true ? 'Published' : 'Hidden';
+        final order = adminText(item, ['sortOrder', 'sort_order']);
+        final parent = adminText(item, ['parentName']);
+        final level = parent == '—' ? 'Top-level collection' : 'Under $parent';
+        return '${adminText(item, ['slug'])}  ·  $level  ·  $visibility  ·  Order $order  ·  $count subcategories';
       },
       detailPathOf: (item) => '/api/admin/categories/${item['id']}',
       detailKey: 'data',

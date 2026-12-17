@@ -303,6 +303,25 @@ class _RemoteListPageState extends State<RemoteListPage> {
             .whereType<Map>()
             .map((item) => item.map((key, value) => MapEntry('$key', value)))
             .toList();
+        if (widget.editorType == 'category') {
+          final names = <String, String>{
+            for (final row in rows)
+              if (row['id'] != null) '${row['id']}': '${row['name'] ?? ''}',
+          };
+          for (final row in rows) {
+            final parentId = row['parentId'] ?? row['parent_id'];
+            row['parentName'] = parentId == null
+                ? ''
+                : (names['$parentId'] ?? '');
+            row['children'] = rows
+                .where(
+                  (candidate) =>
+                      '${candidate['parentId'] ?? candidate['parent_id'] ?? ''}' ==
+                      '${row['id']}',
+                )
+                .toList();
+          }
+        }
         return RefreshIndicator(
           onRefresh: _refresh,
           child: AdminPage(
@@ -355,9 +374,21 @@ class _RemoteListPageState extends State<RemoteListPage> {
                       )
                     else
                       ListTile(
-                        contentPadding: EdgeInsets.zero,
+                        contentPadding: widget.editorType == 'category'
+                            ? const EdgeInsets.all(10)
+                            : EdgeInsets.zero,
+                        tileColor: widget.editorType == 'category'
+                            ? AdminColors.paper
+                            : null,
+                        shape: widget.editorType == 'category'
+                            ? RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                                side: const BorderSide(color: AdminColors.line),
+                              )
+                            : null,
                         leading:
-                            widget.editorType == 'product' &&
+                            (widget.editorType == 'product' ||
+                                    widget.editorType == 'category') &&
                                 adminText(row, ['image']).isNotEmpty
                             ? ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
@@ -387,10 +418,19 @@ class _RemoteListPageState extends State<RemoteListPage> {
                         ),
                         title: Text(
                           widget.titleOf(row),
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: widget.editorType == 'category'
+                                ? 16
+                                : null,
+                          ),
                         ),
                         subtitle: Text(
                           widget.subtitleOf(row),
+                          maxLines: widget.editorType == 'category' ? 2 : null,
+                          overflow: widget.editorType == 'category'
+                              ? TextOverflow.ellipsis
+                              : null,
                           style: const TextStyle(
                             color: AdminColors.soft,
                             fontSize: 13,
@@ -815,8 +855,9 @@ Future<bool> _editCatalogRecord(
   Map<String, dynamic>? record,
 }) async {
   final isProduct = type == 'product';
+  final isCategory = type == 'category';
   final endpoint = '/api/admin/${isProduct ? 'products' : 'categories'}';
-  final categories = isProduct
+  final categories = isProduct || isCategory
       ? await api
             .getList('/api/admin/categories')
             .catchError((_) => <dynamic>[])
@@ -835,9 +876,11 @@ Future<bool> _editCatalogRecord(
   addField('name');
   addField('slug');
   addField('categoryId', firstCategory);
+  addField('parentId');
   addField('price', '0');
   addField('compareAt', '0');
   addField('image');
+  addField('hoverImage');
   addField('tag');
   addField('summary');
   addField('description');
@@ -868,6 +911,7 @@ Future<bool> _editCatalogRecord(
     }
   }
   var uploadingImages = false;
+  var uploadingCategoryImage = false;
   String? imageUploadError;
   var published = record?['published'] != false;
 
@@ -899,6 +943,130 @@ Future<bool> _editCatalogRecord(
     } finally {
       update(() => uploadingImages = false);
     }
+  }
+
+  Future<void> uploadCategoryImage(
+    String field,
+    XFile? file,
+    StateSetter updateDialog,
+    BuildContext dialogContext,
+  ) async {
+    if (file == null) return;
+    void update(VoidCallback change) {
+      if (dialogContext.mounted) updateDialog(change);
+    }
+
+    update(() {
+      uploadingCategoryImage = true;
+      imageUploadError = null;
+    });
+    try {
+      final original = await file.readAsBytes();
+      final compressed = await _compressProductImage(original);
+      final url = await api.uploadProductImage(
+        compressed,
+        'category.jpg',
+        folder: 'categories',
+      );
+      update(() => fields[field]!.text = url);
+    } catch (error) {
+      update(() {
+        imageUploadError = error.toString().replaceFirst('Exception: ', '');
+      });
+    } finally {
+      update(() => uploadingCategoryImage = false);
+    }
+  }
+
+  Widget categoryImageEditor(
+    String field,
+    String label,
+    StateSetter updateDialog,
+    BuildContext dialogContext,
+  ) {
+    final url = fields[field]!.text.trim();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AdminColors.paper,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AdminColors.line),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: url.startsWith('http')
+                ? Image.network(
+                    url,
+                    width: 78,
+                    height: 72,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => SizedBox(
+                      width: 78,
+                      height: 72,
+                      child: _categoryImageFallback(),
+                    ),
+                  )
+                : SizedBox(
+                    width: 78,
+                    height: 72,
+                    child: _categoryImageFallback(),
+                  ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 7),
+                OutlinedButton.icon(
+                  onPressed: uploadingCategoryImage
+                      ? null
+                      : () async {
+                          final file = await ImagePicker().pickImage(
+                            source: ImageSource.gallery,
+                          );
+                          if (!dialogContext.mounted) return;
+                          await uploadCategoryImage(
+                            field,
+                            file,
+                            updateDialog,
+                            dialogContext,
+                          );
+                        },
+                  icon: const Icon(Icons.photo_library_outlined, size: 16),
+                  label: const Text('Upload image'),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Take photo',
+            onPressed: uploadingCategoryImage
+                ? null
+                : () async {
+                    final file = await ImagePicker().pickImage(
+                      source: ImageSource.camera,
+                    );
+                    if (!dialogContext.mounted) return;
+                    await uploadCategoryImage(
+                      field,
+                      file,
+                      updateDialog,
+                      dialogContext,
+                    );
+                  },
+            icon: const Icon(Icons.camera_alt_outlined),
+          ),
+        ],
+      ),
+    );
   }
 
   final saved = await showDialog<bool>(
@@ -947,8 +1115,8 @@ Future<bool> _editCatalogRecord(
                           : [
                               'name',
                               'slug',
+                              'parentId',
                               'description',
-                              'image',
                               'eyebrow',
                               'blurb',
                               'lede',
@@ -977,6 +1145,49 @@ Future<bool> _editCatalogRecord(
                                   child: Text('${item['name'] ?? id}'),
                                 );
                               }).toList(),
+                              onChanged: (value) {
+                                if (value != null) fields[key]!.text = value;
+                              },
+                            )
+                          : isCategory && key == 'parentId'
+                          ? DropdownButtonFormField<String>(
+                              initialValue:
+                                  categories.any(
+                                    (item) =>
+                                        item is Map &&
+                                        '${item['id']}' == fields[key]!.text &&
+                                        (item['parentId'] ??
+                                                item['parent_id']) ==
+                                            null,
+                                  )
+                                  ? fields[key]!.text
+                                  : '',
+                              decoration: const InputDecoration(
+                                labelText: 'Parent collection',
+                                border: OutlineInputBorder(),
+                              ),
+                              items: [
+                                const DropdownMenuItem(
+                                  value: '',
+                                  child: Text('Top-level category'),
+                                ),
+                                ...categories
+                                    .whereType<Map>()
+                                    .where(
+                                      (item) =>
+                                          (item['parentId'] ??
+                                                  item['parent_id']) ==
+                                              null &&
+                                          '${item['id']}' != '${record?['id']}',
+                                    )
+                                    .map((item) {
+                                      final id = '${item['id']}';
+                                      return DropdownMenuItem(
+                                        value: id,
+                                        child: Text('${item['name'] ?? id}'),
+                                      );
+                                    }),
+                              ],
                               onChanged: (value) {
                                 if (value != null) fields[key]!.text = value;
                               },
@@ -1052,6 +1263,46 @@ Future<bool> _editCatalogRecord(
                               ),
                             ),
                     ),
+                  if (isCategory) ...[
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Category imagery',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                    categoryImageEditor(
+                      'image',
+                      'Storefront image',
+                      setDialogState,
+                      dialogContext,
+                    ),
+                    categoryImageEditor(
+                      'hoverImage',
+                      'Hover image',
+                      setDialogState,
+                      dialogContext,
+                    ),
+                    if (imageUploadError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            imageUploadError!,
+                            style: const TextStyle(color: AdminColors.danger),
+                          ),
+                        ),
+                      ),
+                    if (uploadingCategoryImage)
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 10),
+                        child: LinearProgressIndicator(minHeight: 2),
+                      ),
+                  ],
                   if (isProduct) ...[
                     Align(
                       alignment: Alignment.centerLeft,
@@ -1201,13 +1452,13 @@ Future<bool> _editCatalogRecord(
         ),
         actions: [
           TextButton(
-            onPressed: uploadingImages
+            onPressed: uploadingImages || uploadingCategoryImage
                 ? null
                 : () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: uploadingImages
+            onPressed: uploadingImages || uploadingCategoryImage
                 ? null
                 : () async {
                     final name = fields['name']!.text.trim();
@@ -1257,6 +1508,15 @@ Future<bool> _editCatalogRecord(
                     } else {
                       payload['sortOrder'] =
                           int.tryParse(fields['sortOrder']!.text) ?? 1;
+                      payload['parentId'] =
+                          fields['parentId']!.text.trim().isEmpty
+                          ? null
+                          : fields['parentId']!.text.trim();
+                      payload['image'] = fields['image']!.text.trim();
+                      payload['hoverImage'] =
+                          fields['hoverImage']!.text.trim().isEmpty
+                          ? fields['image']!.text.trim()
+                          : fields['hoverImage']!.text.trim();
                     }
                     try {
                       if (record == null) {
@@ -1325,7 +1585,8 @@ Future<void> _showRecord(
   String? error;
   if (path != null && !path.endsWith('/null')) {
     try {
-      record = await api.getMap(path, key: key);
+      final latest = await api.getMap(path, key: key);
+      record = editorType == 'category' ? {...row, ...latest} : latest;
     } catch (err) {
       error = err.toString().replaceFirst('Exception: ', '');
     }
@@ -1334,12 +1595,21 @@ Future<void> _showRecord(
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: editorType == 'product' || key == 'order'
+    backgroundColor:
+        editorType == 'product' || editorType == 'category' || key == 'order'
         ? AdminColors.side
         : AdminColors.raised,
-    showDragHandle: editorType != 'product' && key != 'order',
+    showDragHandle:
+        editorType != 'product' && editorType != 'category' && key != 'order',
     builder: (sheetContext) => editorType == 'product'
         ? _ProductDetailSheet(
+            api: api,
+            record: record,
+            error: error,
+            onUpdated: onUpdated,
+          )
+        : editorType == 'category'
+        ? _CategoryDetailSheet(
             api: api,
             record: record,
             error: error,
@@ -1408,6 +1678,345 @@ Future<void> _showRecord(
             ),
           ),
   );
+}
+
+class _CategoryDetailSheet extends StatelessWidget {
+  const _CategoryDetailSheet({
+    required this.api,
+    required this.record,
+    required this.error,
+    this.onUpdated,
+  });
+
+  final AdminApi api;
+  final Map<String, dynamic> record;
+  final String? error;
+  final VoidCallback? onUpdated;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = adminText(record, ['name']);
+    final image = adminText(record, ['image']);
+    final hoverImage = adminText(record, ['hoverImage', 'hover_image']);
+    final children = record['children'] is List
+        ? record['children'] as List
+        : const <dynamic>[];
+    final parentName = adminText(record, ['parentName']);
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .94,
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 38,
+              height: 4,
+              margin: const EdgeInsets.only(top: 10, bottom: 14),
+              decoration: BoxDecoration(
+                color: AdminColors.gold,
+                borderRadius: BorderRadius.circular(9),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 12, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('CATEGORY DETAILS', style: _orderKicker),
+                        const SizedBox(height: 4),
+                        Text(name, style: display(24)),
+                        const SizedBox(height: 3),
+                        Text(
+                          adminText(record, ['slug']),
+                          style: const TextStyle(
+                            color: AdminColors.muted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close category details',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: AdminColors.line),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                children: [
+                  if (error != null) ...[
+                    _OrderCard(
+                      title: 'Latest category data',
+                      icon: Icons.info_outline_rounded,
+                      child: Text('Showing available category data. $error'),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _CategoryImagePreview(
+                          label: 'Storefront image',
+                          url: image,
+                        ),
+                      ),
+                      if (hoverImage.isNotEmpty) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _CategoryImagePreview(
+                            label: 'Hover image',
+                            url: hoverImage,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _OrderCard(
+                    title: 'Collection setup',
+                    icon: Icons.account_tree_outlined,
+                    child: Column(
+                      children: [
+                        _OrderDataRow(
+                          'Category ID',
+                          _orderText(record, ['id']),
+                        ),
+                        _OrderDataRow('Slug', _orderText(record, ['slug'])),
+                        _OrderDataRow(
+                          'Parent',
+                          parentName == '—' ? 'Top-level category' : parentName,
+                        ),
+                        _OrderDataRow(
+                          'Display order',
+                          _orderText(record, ['sortOrder', 'sort_order']),
+                        ),
+                        _OrderDataRow(
+                          'Visibility',
+                          record['published'] == true ? 'Published' : 'Hidden',
+                          last: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _OrderCard(
+                    title: 'Storefront copy',
+                    icon: Icons.short_text_rounded,
+                    child: Column(
+                      children: [
+                        _OrderDataRow(
+                          'Eyebrow',
+                          _orderText(record, ['eyebrow']),
+                        ),
+                        _OrderDataRow(
+                          'Description',
+                          _orderText(record, ['description']),
+                        ),
+                        _OrderDataRow('Blurb', _orderText(record, ['blurb'])),
+                        _OrderDataRow(
+                          'Lede',
+                          _orderText(record, ['lede']),
+                          last: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _OrderCard(
+                    title: 'Subcategories · ${children.length}',
+                    icon: Icons.folder_open_outlined,
+                    child: children.isEmpty
+                        ? const Text('No subcategories under this collection.')
+                        : Column(
+                            children: [
+                              for (var i = 0; i < children.length; i++)
+                                _CategoryChildRow(
+                                  child: children[i],
+                                  last: i == children.length - 1,
+                                ),
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                  _OrderCard(
+                    title: 'Record history',
+                    icon: Icons.history_rounded,
+                    child: Column(
+                      children: [
+                        _OrderDataRow(
+                          'Created',
+                          _orderDate(
+                            _orderValue(record, ['createdAt', 'created_at']),
+                          ),
+                        ),
+                        _OrderDataRow(
+                          'Last updated',
+                          _orderDate(
+                            _orderValue(record, ['updatedAt', 'updated_at']),
+                          ),
+                          last: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () async {
+                      final saved = await _editCatalogRecord(
+                        context,
+                        api,
+                        'category',
+                        record: record,
+                      );
+                      if (!context.mounted || !saved) return;
+                      Navigator.pop(context);
+                      onUpdated?.call();
+                    },
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Edit category'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryImagePreview extends StatelessWidget {
+  const _CategoryImagePreview({required this.label, required this.url});
+  final String label;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: AdminColors.raised,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AdminColors.line),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AspectRatio(
+          aspectRatio: 1.55,
+          child: url.startsWith('http')
+              ? Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => _categoryImageFallback(),
+                )
+              : _categoryImageFallback(),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(9),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: AdminColors.muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _categoryImageFallback() => Container(
+  color: AdminColors.surface,
+  alignment: Alignment.center,
+  child: const Icon(Icons.image_outlined, color: AdminColors.gold, size: 30),
+);
+
+class _CategoryChildRow extends StatelessWidget {
+  const _CategoryChildRow({required this.child, required this.last});
+  final dynamic child;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final Map<String, dynamic> data = child is Map
+        ? Map<String, dynamic>.from(child as Map)
+        : <String, dynamic>{};
+    return Container(
+      padding: EdgeInsets.only(bottom: last ? 0 : 10),
+      margin: EdgeInsets.only(bottom: last ? 0 : 10),
+      decoration: BoxDecoration(
+        border: last
+            ? null
+            : const Border(bottom: BorderSide(color: AdminColors.line)),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(7),
+            child: adminText(data, ['image']) == '—'
+                ? SizedBox(
+                    width: 42,
+                    height: 42,
+                    child: _categoryImageFallback(),
+                  )
+                : Image.network(
+                    adminText(data, ['image']),
+                    width: 42,
+                    height: 42,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => SizedBox(
+                      width: 42,
+                      height: 42,
+                      child: _categoryImageFallback(),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${data['name'] ?? 'Subcategory'}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '${data['slug'] ?? '—'}',
+                  style: const TextStyle(
+                    color: AdminColors.muted,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            data['published'] == true ? 'PUBLISHED' : 'HIDDEN',
+            style: TextStyle(
+              color: data['published'] == true
+                  ? AdminColors.good
+                  : AdminColors.soft,
+              fontSize: 9,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _OrderDetailSheet extends StatelessWidget {

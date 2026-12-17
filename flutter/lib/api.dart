@@ -130,9 +130,13 @@ class AdminApi {
     _decodeResponse(response);
   }
 
-  Future<String> uploadProductImage(Uint8List bytes, String filename) async {
+  Future<String> uploadProductImage(
+    Uint8List bytes,
+    String filename, {
+    String folder = 'products',
+  }) async {
     final request = http.MultipartRequest('POST', _uri('/api/admin/upload'));
-    request.fields['folder'] = 'products';
+    request.fields['folder'] = folder;
     final cookie = _cookie;
     if (cookie != null && cookie.isNotEmpty) request.headers['Cookie'] = cookie;
     request.files.add(
