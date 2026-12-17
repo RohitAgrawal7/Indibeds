@@ -6,11 +6,18 @@ import { getPublishedCategoryBySlug, getPublishedCategoryTree } from "@/backend/
 import { shopProductsFor } from "@/backend/products";
 import { CategoryScreen } from "@/components/category-screen";
 
+const EMPTY_CATALOG_SLUG = "__empty_catalog__";
+
 export async function generateStaticParams() {
   const tree = await getPublishedCategoryTree();
-  return tree.flatMap((parent) =>
-    parent.children.map((child) => ({ slug: child.slug })),
+  const params = tree.flatMap((parent) =>
+    [parent, ...parent.children].map((category) => ({ slug: category.slug })),
   );
+
+  // Cache Components requires at least one param for build-time validation.
+  // Keep real catalog routes when available and use a not-found path only when
+  // the catalog has no published categories at build time.
+  return params.length > 0 ? params : [{ slug: EMPTY_CATALOG_SLUG }];
 }
 
 export async function generateMetadata({
@@ -19,6 +26,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === EMPTY_CATALOG_SLUG) return { title: "Collection" };
   const category = await getPublishedCategoryBySlug(slug);
   if (!category) return { title: "Collection" };
   return { title: category.name, description: category.lede || category.description };
@@ -34,6 +42,7 @@ export default function CollectionPage({ params }: { params: Promise<{ slug: str
 
 async function CollectionDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug === EMPTY_CATALOG_SLUG) notFound();
   const category = await getPublishedCategoryBySlug(slug);
   if (!category) notFound();
   const products = await shopProductsFor(category.id);
