@@ -5997,6 +5997,12 @@ body:has(.category-hero--media) .site-header--banner {
   }
 }
 
+@media (max-width: 420px) {
+  .site-header-tools .site-icon-btn--narrow-hidden {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

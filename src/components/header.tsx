@@ -258,7 +258,7 @@ export function Header() {
           overBanner && "site-header--banner",
         )}
       >
-        <div className="mx-auto grid h-[var(--header)] w-[min(1240px,calc(100%-28px))] grid-cols-[1fr_auto] items-center gap-3 lg:grid-cols-[auto_1fr_auto]">
+        <div className="mx-auto grid h-[var(--header)] w-[min(1240px,calc(100%-28px))] grid-cols-[1fr_auto] items-center gap-3 xl:grid-cols-[auto_1fr_auto]">
           <Link
             href="/"
             className="site-logo-link flex shrink-0 items-center justify-self-start"
@@ -276,7 +276,7 @@ export function Header() {
           </Link>
 
           <nav
-            className="hidden items-center justify-center gap-1 lg:flex"
+            className="hidden items-center justify-center gap-1 xl:flex"
             aria-label="Primary"
           >
             <CollectionsDropdown
@@ -304,7 +304,7 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex items-center justify-self-end gap-0.5">
+          <div className="site-header-tools flex items-center justify-self-end gap-0.5">
             <button
               className={iconBtn}
               type="button"
@@ -323,7 +323,7 @@ export function Header() {
             </Link>
             <Link
               href="/wishlist"
-              className={cn("relative", iconBtn)}
+              className={cn("relative", iconBtn, "site-icon-btn--narrow-hidden")}
               aria-label={
                 wishCount > 0
                   ? `Wishlist, ${wishCount} ${wishCount === 1 ? "piece" : "pieces"}`
@@ -334,7 +334,7 @@ export function Header() {
               {wishCount > 0 ? <span className="site-bag-count">{wishCount}</span> : null}
             </Link>
             <button
-              className={cn("theme-btn", iconBtn)}
+              className={cn("theme-btn", iconBtn, "site-icon-btn--narrow-hidden")}
               type="button"
               onClick={toggleTheme}
               aria-label="Switch colour theme"
@@ -356,7 +356,7 @@ export function Header() {
               )}
             </button>
             <button
-              className={cn(iconBtn, "lg:hidden")}
+              className={cn(iconBtn, "xl:hidden")}
               type="button"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
@@ -413,7 +413,7 @@ export function Header() {
 
       {menuOpen && (
         <nav
-          className="fixed inset-0 z-60 grid content-start overflow-auto bg-paper px-5 pb-12 pt-2 lg:hidden"
+          className="fixed inset-0 z-60 grid content-start overflow-auto bg-paper px-5 pb-12 pt-2 xl:hidden"
           aria-label="Mobile"
         >
           <div className="flex min-h-14 items-center justify-between font-display text-[1.35rem]">
@@ -462,6 +462,30 @@ export function Header() {
               {item.label}
             </Link>
           ))}
+          <p className="mt-5 text-[12px] uppercase tracking-[0.14em] text-gold">
+            Your account
+          </p>
+          <Link
+            href="/account"
+            className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
+            onClick={() => setMenuOpen(false)}
+          >
+            Account
+          </Link>
+          <Link
+            href="/wishlist"
+            className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
+            onClick={() => setMenuOpen(false)}
+          >
+            Wishlist{wishCount > 0 ? ` (${wishCount})` : ""}
+          </Link>
+          <button
+            type="button"
+            className="border-b border-[color:var(--line)] py-3.5 text-left font-display text-[1.1rem]"
+            onClick={toggleTheme}
+          >
+            Switch colour theme
+          </button>
         </nav>
       )}
     </>
