@@ -69,9 +69,9 @@ export function IconMenu() {
   );
 }
 
-export function IconWhatsApp() {
+export function IconWhatsApp({ className }: { className?: string } = {}) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className ?? "icon"}>
       <path
         d="M12 4.2a7.3 7.3 0 0 0-6.3 10.9L4.4 19.6l4.6-1.2A7.3 7.3 0 1 0 12 4.2Z"
         fill="none"
