@@ -29,6 +29,8 @@ export function ProductCard({ product }: { product: Product }) {
   const detailHref = `/product/${product.id}`;
   const scene = useMemo(() => sceneFor(product), [product]);
   const hoverScene = useMemo(() => hoverSceneFor(product, scene), [product, scene]);
+  const stockLeft = Math.max(0, Math.floor(product.stock ?? 10));
+  const outOfStock = stockLeft <= 0;
 
   return (
     <motion.article
@@ -66,11 +68,15 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="pcard__veil" aria-hidden />
         </Link>
 
-        {product.tag && (
+        {outOfStock ? (
+          <span className="pcard__tag" data-tone="ink">
+            Out of stock · Coming soon
+          </span>
+        ) : product.tag ? (
           <span className="pcard__tag" data-tone={tagTone(product.tag)}>
             {product.tag}
           </span>
-        )}
+        ) : null}
 
         <span className="pcard__save">Save {off}%</span>
 
@@ -89,7 +95,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="pcard__actions">
           <Link href={detailHref} className="pcard__check">
             <IconBag />
-            <span>Check this</span>
+            <span>{outOfStock ? "Coming soon" : "Check this"}</span>
           </Link>
           <button type="button" className="pcard__view" onClick={() => setProductId(product.id)}>
             View
@@ -104,9 +110,11 @@ export function ProductCard({ product }: { product: Product }) {
         <h3 className="pcard__title">
           <Link href={detailHref}>{product.name}</Link>
         </h3>
+        {product.includes ? <p className="pcard__includes">{product.includes}</p> : null}
         <p className="pcard__price">
           <s>{inr(was)}</s>
           <strong>{inr(product.price)}</strong>
+          <span className="pcard__off">{off}% off</span>
         </p>
         <div className="pcard__swatches" role="group" aria-label={`Colours for ${product.name}`}>
           {product.colors.slice(0, 5).map((swatch, swatchIndex) => (
@@ -121,8 +129,20 @@ export function ProductCard({ product }: { product: Product }) {
             />
           ))}
         </div>
+        <div className="pcard__sizes" aria-label="Available sizes">
+          {sizes.map((size) => (
+            <span key={size} className="pcard__size-chip">
+              {sizeMeta[size].label}
+            </span>
+          ))}
+        </div>
         <p className="pcard__from">
-          From {basis.toLowerCase()} · {color?.name}
+          <span>
+            From {basis.toLowerCase()} · {color?.name}
+          </span>
+          <span className={outOfStock ? "pcard__stock is-out" : "pcard__stock"}>
+            {outOfStock ? "Out of stock" : `${stockLeft} left`}
+          </span>
         </p>
       </div>
     </motion.article>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listPublishedBanners } from "@/backend/banners";
 import { listPublishedMainCategories } from "@/backend/categories";
 import { categoryHref } from "@/backend/map";
 import HeroBanner from "@/components/hero-banner";
@@ -23,7 +24,20 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const mains = await listPublishedMainCategories();
+  const [mains, banners] = await Promise.all([
+    listPublishedMainCategories(),
+    listPublishedBanners(),
+  ]);
+  const bannerSlides = banners.map((banner) => ({
+    id: banner.id,
+    eyebrow: banner.eyebrow,
+    title: banner.title,
+    line: banner.line,
+    ctaLabel: banner.ctaLabel,
+    ctaHref: banner.ctaHref,
+    image: banner.image,
+    imageAlt: banner.imageAlt || banner.title,
+  }));
   const shopItems = mains.map((category) => ({
     title: category.name,
     description: category.blurb || category.description,
@@ -38,12 +52,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroBanner />
+      <HeroBanner slides={bannerSlides.length ? bannerSlides : undefined} />
       <ShopByCollection items={shopItems.length ? shopItems : undefined} />
       <ExploreCollection title="Explore The Collection" />
-      <ExploreByColor />
+      {/* <ExploreByColor /> */}
       <TrustBar />
-      <ShopTheLook title="Shop the look" allLooksHref="/solid-bedsheets" />
+      {/* <ShopTheLook title="Shop the look" allLooksHref="/solid-bedsheets" /> */}
       <CategoryMosaic />
       <WhyIndibeds />
       <StoreBand />

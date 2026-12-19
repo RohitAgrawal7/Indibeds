@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getPageBanner } from "@/backend/banners";
 import { listShopProducts } from "@/backend/products";
 import { CategoryScreen } from "@/components/category-screen";
 
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default async function WeddingSpecialsPage() {
-  const products = await listShopProducts();
+  const [products, banner] = await Promise.all([
+    listShopProducts(),
+    getPageBanner("wedding"),
+  ]);
   const wedding = products.filter(
     (product) =>
       product.tag === "Wedding edit" ||
@@ -21,9 +25,11 @@ export default async function WeddingSpecialsPage() {
 
   return (
     <CategoryScreen
-      eyebrow="Ceremony edit"
-      title="Wedding Special"
-      lede="Sets for the wedding bed and festive rooms — maroon, blush, ivory, and matching finishes, with every piece named before you open the bag."
+      eyebrow={banner.eyebrow}
+      title={banner.title}
+      lede={banner.lede}
+      image={banner.image}
+      imageAlt={banner.imageAlt}
       products={wedding}
       after={
         <div className="prose">
@@ -40,12 +46,7 @@ export default async function WeddingSpecialsPage() {
         </div>
       }
     >
-      <div className="prose">
-        <p>
-          Card prices are the single size unless noted. Double and king update in the product popup with the amount
-          you save.
-        </p>
-      </div>
+    
     </CategoryScreen>
   );
 }

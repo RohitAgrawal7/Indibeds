@@ -1,0 +1,57 @@
+[
+  {
+    "key": "wedding",
+    "label": "Wedding Special",
+    "href": "/wedding-specials",
+    "eyebrow": "Ceremony edit",
+    "title": "Wedding Special",
+    "lede": "Sets for the wedding bed and festive rooms — maroon, blush, ivory, and matching finishes, with every piece named before you open the bag.",
+    "image": "/banners/hero-wedding-royal.jpg",
+    "imageAlt": "Royal wedding bedroom with ivory and gold bedding",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "store-1500",
+    "label": "The 1500 Store",
+    "href": "/the-1500-store",
+    "eyebrow": "The house price",
+    "title": "The 1500 Store",
+    "lede": "Every piece here starts at ₹1,500 or below on the single size, or on its one house size.",
+    "image": "/banners/store-v2.jpg",
+    "imageAlt": "The 1500 Store — Indibeds value bedding collection",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "new-arrivals",
+    "label": "New Arrivals",
+    "href": "/new-arrivals",
+    "eyebrow": "Just in",
+    "title": "New Arrivals",
+    "lede": "Fresh edits from across the house — bestsellers, wedding sets, winter layers, and print families worth opening first.",
+    "image": "/banners/hero-festive-bedsheets.jpg",
+    "imageAlt": "Indibeds New Arrivals bedding collection",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "fomo-sale",
+    "label": "FOMO Sale",
+    "href": "/sale",
+    "eyebrow": "Limited picks",
+    "title": "FOMO Sale",
+    "lede": "Bestsellers and value-priced pieces from across the house — grab them while the edit is open.",
+    "image": "/banners/hero-festive-royal.jpg",
+    "imageAlt": "Indibeds FOMO Sale — limited picks",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "about",
+    "label": "About Us",
+    "href": "/about",
+    "eyebrow": "Established 2019",
+    "title": "A bedding house, not a catalogue of slogans",
+    "lede": "Indibeds began in 2019 in Chhatrapati Sambhajinagar. Comfort, design, elegance, quality.",
+    "image": "/collections/studio.jpg",
+    "imageAlt": "Indibeds studio and bedding craftsmanship",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+]

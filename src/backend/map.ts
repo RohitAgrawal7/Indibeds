@@ -22,6 +22,7 @@ export function toShopProduct(row: CatalogProduct): Product {
     tag: row.tag || undefined,
     price: row.price,
     compareAt: row.compareAt || undefined,
+    stock: row.stock,
     image: gallery[0] || row.image || undefined,
     gallery,
     summary: row.summary,

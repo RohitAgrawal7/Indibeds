@@ -127,7 +127,7 @@ export const exploreCategories = PRODUCT_LINES.map((line) => ({
 
 /** Flat links beside Explore Collections */
 export const simpleNav: NavLink[] = [
-  { href: "/wedding-specials", label: "Wedding Special" },
+  // { href: "/wedding-specials", label: "Wedding Special" },
   { href: "/the-1500-store", label: "1500 Store" },
   { href: "/new-arrivals", label: "New Arrivals" },
   { href: "/sale", label: "FOMO Sale" },

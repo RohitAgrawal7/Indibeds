@@ -44,6 +44,7 @@ export type CatalogProduct = {
   tag: string;
   price: number;
   compareAt: number;
+  stock: number;
   image: string;
   images: string[];
   summary: string;
@@ -67,6 +68,7 @@ export type CatalogProductInput = {
   tag?: string;
   price: number;
   compareAt?: number;
+  stock?: number;
   image?: string;
   images?: string[];
   summary?: string;

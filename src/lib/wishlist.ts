@@ -4,6 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import {
   hasWishlistId,
   mergeWishlistIds,
+  readServerWishlistIds,
   readWishlistIds,
   setWishlistId,
   subscribeWishlist,
@@ -25,7 +26,18 @@ async function syncRemote(productId: string, liked: boolean) {
   }
 }
 
-export async function pullWishlistFromServer() {
+let pullPromise: Promise<string[]> | null = null;
+
+export function pullWishlistFromServer() {
+  pullPromise ??= pullOnce().finally(() => {
+    window.setTimeout(() => {
+      pullPromise = null;
+    }, 30_000);
+  });
+  return pullPromise;
+}
+
+async function pullOnce() {
   try {
     const me = await fetch("/api/auth/me");
     if (!me.ok) return readWishlistIds();
@@ -53,7 +65,11 @@ export async function pullWishlistFromServer() {
 }
 
 export function useWishlist() {
-  const ids = useSyncExternalStore(subscribeWishlist, readWishlistIds, () => []);
+  const ids = useSyncExternalStore(
+    subscribeWishlist,
+    readWishlistIds,
+    readServerWishlistIds,
+  );
 
   useEffect(() => {
     void pullWishlistFromServer();

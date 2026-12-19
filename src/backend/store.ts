@@ -64,6 +64,10 @@ function normalizeProduct(row: Record<string, unknown>): CatalogProduct {
     tag: String(row.tag ?? seed?.tag ?? ""),
     price: Number(row.price ?? seed?.price ?? 0),
     compareAt: Number(row.compareAt ?? seed?.compareAt ?? 0),
+    stock:
+      row.stock !== undefined && row.stock !== null && Number.isFinite(Number(row.stock))
+        ? Math.max(0, Math.floor(Number(row.stock)))
+        : 10,
     image: images[0] || String(row.image ?? seed?.image ?? ""),
     images: images.length ? [...new Set(images)] : seed?.images ?? [],
     summary: String(row.summary ?? seed?.summary ?? ""),

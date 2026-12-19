@@ -8,6 +8,8 @@ import {
   deleteProductAction,
   saveCategoryAction,
   saveProductAction,
+  toggleCategoryPublishedAction,
+  toggleProductPublishedAction,
 } from "@/backend/actions";
 import { FABRICS, SIZES } from "@/backend/map";
 import type { CatalogProduct, Category, CategoryTreeNode } from "@/backend/types";
@@ -92,6 +94,7 @@ export function ProductCatalog({
   const [productForm, setProductForm] = useState(emptyProduct);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const parents = useMemo(() => tree.map(({ children: _c, ...parent }) => parent), [tree]);
   const leafCategories = useMemo(() => {
@@ -237,6 +240,30 @@ export function ProductCatalog({
       return;
     }
     closePanel();
+    router.refresh();
+  }
+
+  async function toggleCategoryPublished(category: Category) {
+    setTogglingId(`cat:${category.id}`);
+    setError(null);
+    const result = await toggleCategoryPublishedAction(category.id, !category.published);
+    setTogglingId(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    router.refresh();
+  }
+
+  async function toggleProductPublished(product: CatalogProduct) {
+    setTogglingId(`prod:${product.id}`);
+    setError(null);
+    const result = await toggleProductPublishedAction(product.id, !product.published);
+    setTogglingId(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
     router.refresh();
   }
 
@@ -622,6 +649,9 @@ export function ProductCatalog({
             key={category.id}
             category={category}
             products={rows}
+            togglingId={togglingId}
+            onToggleCategory={() => toggleCategoryPublished(category)}
+            onToggleProduct={toggleProductPublished}
             onAddProduct={() => openAddProduct(category.id)}
             onEditCategory={() => openEditCategory(category)}
             onDeleteCategory={() => removeCategory(category.id)}
@@ -642,6 +672,8 @@ export function ProductCatalog({
           </div>
           <ProductTable
             products={grouped.leftover}
+            togglingId={togglingId}
+            onToggle={toggleProductPublished}
             onEdit={openEditProduct}
             onDelete={removeProduct}
           />
@@ -654,6 +686,9 @@ export function ProductCatalog({
 function CategoryBlock({
   category,
   products,
+  togglingId,
+  onToggleCategory,
+  onToggleProduct,
   onAddProduct,
   onEditCategory,
   onDeleteCategory,
@@ -662,14 +697,18 @@ function CategoryBlock({
 }: {
   category: Category;
   products: CatalogProduct[];
+  togglingId: string | null;
+  onToggleCategory: () => void;
+  onToggleProduct: (product: CatalogProduct) => void;
   onAddProduct: () => void;
   onEditCategory: () => void;
   onDeleteCategory: () => void;
   onEditProduct: (product: CatalogProduct) => void;
   onDeleteProduct: (id: string) => void;
 }) {
+  const catBusy = togglingId === `cat:${category.id}`;
   return (
-    <section className="admin-cat-block">
+    <section className={`admin-cat-block${category.published ? "" : " is-inactive"}`}>
       <div className="admin-cat-head">
         <div className="admin-cat-title">
           {category.image ? (
@@ -679,7 +718,7 @@ function CategoryBlock({
             <span className="admin-cat-ph" />
           )}
           <div>
-            <span>Category</span>
+            <span>{category.published ? "Category · Visible" : "Category · Hidden"}</span>
             <h3>{category.name}</h3>
             <p>{category.description || "No description yet."}</p>
           </div>
@@ -688,6 +727,24 @@ function CategoryBlock({
           <em>
             {products.length} {products.length === 1 ? "product" : "products"}
           </em>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={category.published}
+            className={`admin-toggle${category.published ? " is-active" : ""}`}
+            disabled={catBusy}
+            onClick={onToggleCategory}
+            title={
+              category.published
+                ? "Active on storefront — click to deactivate"
+                : "Deactivated (hidden) — click to activate"
+            }
+          >
+            <span className="admin-toggle-track" aria-hidden="true">
+              <span className="admin-toggle-knob" />
+            </span>
+            <span>{catBusy ? "Saving…" : category.published ? "Active" : "Deactive"}</span>
+          </button>
           <Link className="admin-link-gold" href={`/admin/products/new?category=${category.id}`}>
             + Add product
           </Link>
@@ -704,17 +761,27 @@ function CategoryBlock({
           </button>
         </div>
       </div>
-      <ProductTable products={products} onEdit={onEditProduct} onDelete={onDeleteProduct} />
+      <ProductTable
+        products={products}
+        togglingId={togglingId}
+        onToggle={onToggleProduct}
+        onEdit={onEditProduct}
+        onDelete={onDeleteProduct}
+      />
     </section>
   );
 }
 
 function ProductTable({
   products,
+  togglingId,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   products: CatalogProduct[];
+  togglingId: string | null;
+  onToggle: (product: CatalogProduct) => void;
   onEdit: (product: CatalogProduct) => void;
   onDelete: (id: string) => void;
 }) {
@@ -724,6 +791,8 @@ function ProductTable({
         <tr>
           <th>No.</th>
           <th>Product</th>
+          <th>Status</th>
+          <th>Stock</th>
           <th>Price</th>
           <th>Compare</th>
           <th>Actions</th>
@@ -732,44 +801,75 @@ function ProductTable({
       <tbody>
         {products.length === 0 ? (
           <tr>
-            <td colSpan={5} className="admin-empty">
+            <td colSpan={7} className="admin-empty">
               No products in this category yet.
             </td>
           </tr>
         ) : (
-          products.map((product, index) => (
-            <tr key={product.id}>
-              <td className="admin-no">{String(index + 1).padStart(2, "0")}</td>
-              <td>
-                <div className="admin-prod-cell">
-                  {product.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={product.image} alt="" />
-                  ) : (
-                    <span className="admin-cat-ph" />
-                  )}
-                  <div>
-                    <strong>{product.name}</strong>
-                    <small>
-                      {product.slug} · {product.fabric}
-                    </small>
+          products.map((product, index) => {
+            const busy = togglingId === `prod:${product.id}`;
+            return (
+              <tr key={product.id} className={product.published ? "" : "is-inactive"}>
+                <td className="admin-no">{String(index + 1).padStart(2, "0")}</td>
+                <td>
+                  <div className="admin-prod-cell">
+                    {product.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={product.image} alt="" />
+                    ) : (
+                      <span className="admin-cat-ph" />
+                    )}
+                    <div>
+                      <strong>{product.name}</strong>
+                      <small>
+                        {product.slug} · {product.fabric}
+                        {product.published ? "" : " · hidden"}
+                      </small>
+                    </div>
                   </div>
-                </div>
-              </td>
-              <td>{rupee(product.price)}</td>
-              <td className="admin-compare">
-                {product.compareAt ? rupee(product.compareAt) : "—"}
-              </td>
-              <td>
-                <div className="admin-row-actions">
-                  <Link href={`/admin/products/${product.id}`}>Edit</Link>
-                  <button className="is-danger" type="button" onClick={() => onDelete(product.id)}>
-                    Delete
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={product.published}
+                    className={`admin-toggle${product.published ? " is-active" : ""}`}
+                    disabled={busy}
+                    onClick={() => onToggle(product)}
+                    title={
+                      product.published
+                        ? "Active on storefront — click to deactivate"
+                        : "Deactivated (hidden) — click to activate"
+                    }
+                  >
+                    <span className="admin-toggle-track" aria-hidden="true">
+                      <span className="admin-toggle-knob" />
+                    </span>
+                    <span>{busy ? "Saving…" : product.published ? "Active" : "Deactive"}</span>
                   </button>
-                </div>
-              </td>
-            </tr>
-          ))
+                </td>
+                <td>
+                  {product.stock <= 0 ? (
+                    <span className="admin-stock-out">Out of stock</span>
+                  ) : (
+                    <span>{product.stock} in stock</span>
+                  )}
+                </td>
+                <td>{rupee(product.price)}</td>
+                <td className="admin-compare">
+                  {product.compareAt ? rupee(product.compareAt) : "—"}
+                </td>
+                <td>
+                  <div className="admin-row-actions">
+                    <Link href={`/admin/products/${product.id}`}>Edit</Link>
+                    <button className="is-danger" type="button" onClick={() => onDelete(product.id)}>
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })
         )}
       </tbody>
     </table>

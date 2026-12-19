@@ -850,6 +850,31 @@
   font-size: 0.95em;
 }
 
+.admin-banner-guide__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.admin-banner-guide__grid > div {
+  padding: 14px;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  background: var(--admin-surface);
+}
+
+.admin-banner-guide__grid strong {
+  color: var(--admin-text);
+}
+
+.admin-banner-guide__grid p {
+  margin: 8px 0 0;
+  color: var(--admin-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
 .admin-upload__note {
   color: var(--admin-good);
   font-size: 12px;
@@ -1352,6 +1377,10 @@
 }
 
 @media (max-width: 900px) {
+  .admin-banner-guide__grid {
+    grid-template-columns: 1fr;
+  }
+
   .admin-pdp-grid,
   .admin-pdp-media__grid,
   .admin-color-row,
@@ -1417,3 +1446,88 @@
     grid-column: 1 / -1;
   }
 }
+
+.admin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid var(--admin-line-strong);
+  border-radius: 999px;
+  background: var(--admin-raised);
+  color: var(--admin-muted);
+  font-family: var(--admin-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.admin-toggle:hover:not(:disabled) {
+  border-color: var(--admin-gold);
+}
+
+.admin-toggle:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin-toggle.is-active {
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(22, 163, 74, 0.45);
+  color: #15803d;
+}
+
+.admin-toggle-track {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(120, 120, 128, 0.35);
+  transition: background 140ms ease;
+}
+
+.admin-toggle.is-active .admin-toggle-track {
+  background: #16a34a;
+}
+
+.admin-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 140ms ease;
+}
+
+.admin-toggle.is-active .admin-toggle-knob {
+  transform: translateX(12px);
+}
+
+.admin-seq-item.is-inactive,
+.admin-table tr.is-inactive {
+  opacity: 0.68;
+}
+
+.admin-cat-block.is-inactive > .admin-cat-head {
+  opacity: 0.78;
+}
+
+.admin-stock-out {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+

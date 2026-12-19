@@ -168,6 +168,21 @@ export async function deleteCategory(id: string) {
   await writeCategories(next);
 }
 
+export async function setCategoryPublished(id: string, published: boolean) {
+  const rows = await readCategories();
+  const index = rows.findIndex((row) => row.id === id);
+  if (index === -1) throw new Error("Category not found.");
+  await io();
+  const next: Category = {
+    ...rows[index],
+    published,
+    updatedAt: new Date().toISOString(),
+  };
+  rows[index] = next;
+  await writeCategories(rows);
+  return next;
+}
+
 export async function reorderCategories(orderedIds: string[]) {
   const rows = await readCategories();
   const known = new Set(rows.map((row) => row.id));

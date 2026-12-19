@@ -17,7 +17,7 @@ export function ImageUploadField({
   label: string;
   value: string;
   onChange: (url: string) => void;
-  folder?: "products" | "categories";
+  folder?: "products" | "categories" | "banners";
   placeholder?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);

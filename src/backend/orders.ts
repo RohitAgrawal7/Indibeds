@@ -214,6 +214,57 @@ export async function listOrders(limit = 50): Promise<ShopOrder[]> {
   return orders.map((order) => mapOrder(order, byOrder.get(order.id) ?? []));
 }
 
+export async function listCustomerOrders(input: {
+  customerId: string;
+  email?: string;
+}): Promise<ShopOrder[]> {
+  const admin = createAdminClient();
+  const email = input.email?.trim().toLowerCase() ?? "";
+
+  const byCustomer = await admin
+    .from("orders")
+    .select("*")
+    .eq("customer_id", input.customerId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (byCustomer.error) throw new Error(byCustomer.error.message);
+
+  let rows = (byCustomer.data as OrderRow[] | null) ?? [];
+
+  if (email) {
+    const byEmail = await admin
+      .from("orders")
+      .select("*")
+      .ilike("email", email)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (byEmail.error) throw new Error(byEmail.error.message);
+    const seen = new Set(rows.map((row) => row.id));
+    for (const row of (byEmail.data as OrderRow[] | null) ?? []) {
+      if (!seen.has(row.id)) rows.push(row);
+    }
+    rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }
+
+  if (!rows.length) return [];
+
+  const ids = rows.map((row) => row.id);
+  const { data: items, error: itemsError } = await admin
+    .from("order_items")
+    .select("*")
+    .in("order_id", ids);
+  if (itemsError) throw new Error(itemsError.message);
+
+  const byOrder = new Map<string, ItemRow[]>();
+  for (const item of (items as Array<ItemRow & { order_id: string }>) ?? []) {
+    const list = byOrder.get(item.order_id) ?? [];
+    list.push(item);
+    byOrder.set(item.order_id, list);
+  }
+
+  return rows.map((order) => mapOrder(order, byOrder.get(order.id) ?? []));
+}
+
 export async function getOrder(idOrCode: string): Promise<ShopOrder | null> {
   const admin = createAdminClient();
   const byId = await admin.from("orders").select("*").eq("id", idOrCode).maybeSingle();

@@ -7,7 +7,7 @@ import {
   toShopProduct,
 } from "@/backend/map";
 import { readCategories, readProducts, writeProducts } from "@/backend/store";
-import { PRODUCTS_TAG } from "@/backend/tags";
+import { CATEGORIES_TAG, PRODUCTS_TAG } from "@/backend/tags";
 import { slugify } from "@/backend/slug";
 import type { CatalogProduct, CatalogProductInput } from "@/backend/types";
 import type { Product } from "@/lib/types";
@@ -21,11 +21,31 @@ export async function listProducts() {
   return [...rows].sort(sortProducts);
 }
 
+async function getPublishedCategoryIds() {
+  const categories = await readCategories();
+  const byId = new Map(categories.map((cat) => [cat.id, cat]));
+  const active = new Set<string>();
+  for (const cat of categories) {
+    if (!cat.published) continue;
+    if (cat.parentId) {
+      const parent = byId.get(cat.parentId);
+      if (parent && !parent.published) continue;
+    }
+    active.add(cat.id);
+    active.add(cat.slug);
+  }
+  return active;
+}
+
 export async function listPublishedProducts() {
   "use cache";
   cacheTag(PRODUCTS_TAG);
-  const rows = await listProducts();
-  return rows.filter((row) => row.published);
+  cacheTag(CATEGORIES_TAG);
+  const [rows, activeCategories] = await Promise.all([
+    listProducts(),
+    getPublishedCategoryIds(),
+  ]);
+  return rows.filter((row) => row.published && activeCategories.has(row.categoryId));
 }
 
 export async function listShopProducts(): Promise<Product[]> {
@@ -39,8 +59,11 @@ export async function getStoredProduct(id: string) {
 }
 
 export async function getShopProduct(id: string) {
-  const row = await getStoredProduct(id);
-  if (!row || !row.published) return null;
+  const [row, activeCategories] = await Promise.all([
+    getStoredProduct(id),
+    getPublishedCategoryIds(),
+  ]);
+  if (!row || !row.published || !activeCategories.has(row.categoryId)) return null;
   return toShopProduct(row);
 }
 
@@ -51,10 +74,15 @@ export async function shopProductsFor(view: string) {
 }
 
 export async function relatedShopProducts(product: Product) {
-  const rows = await listShopProducts();
-  return rows
-    .filter((item) => item.category === product.category && item.id !== product.id)
-    .slice(0, 3);
+  const rows = (await listShopProducts()).filter((item) => item.id !== product.id);
+  const same = rows.filter((item) => item.category === product.category);
+  const sameFabric = rows.filter(
+    (item) => item.category !== product.category && item.fabric === product.fabric,
+  );
+  const rest = rows.filter(
+    (item) => item.category !== product.category && item.fabric !== product.fabric,
+  );
+  return [...same, ...sameFabric, ...rest].slice(0, 8);
 }
 
 export async function countProducts() {
@@ -92,6 +120,10 @@ function buildProduct(
       input.compareAt !== undefined && Number.isFinite(input.compareAt)
         ? Number(input.compareAt)
         : (current?.compareAt ?? 0),
+    stock:
+      input.stock !== undefined && Number.isFinite(input.stock)
+        ? Math.max(0, Math.floor(Number(input.stock)))
+        : (current?.stock ?? 10),
     image: images[0] ?? (input.image ?? current?.image ?? "").trim(),
     images,
     summary: (input.summary ?? current?.summary ?? "").trim(),
@@ -149,6 +181,21 @@ export async function updateProduct(id: string, input: CatalogProductInput) {
     ...draft,
     id: current.id,
     createdAt: current.createdAt,
+    updatedAt: new Date().toISOString(),
+  };
+  rows[index] = next;
+  await writeProducts(rows);
+  return next;
+}
+
+export async function setProductPublished(id: string, published: boolean) {
+  const rows = await readProducts();
+  const index = rows.findIndex((row) => row.id === id);
+  if (index === -1) throw new Error("Product not found.");
+  await io();
+  const next: CatalogProduct = {
+    ...rows[index],
+    published,
     updatedAt: new Date().toISOString(),
   };
   rows[index] = next;

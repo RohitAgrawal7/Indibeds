@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { fabricMeta, productSizes, sizeMeta } from "@/lib/catalog";
+import { categoryInfo, fabricMeta, productSizes, sizeMeta } from "@/lib/catalog";
+import { sceneFor } from "@/lib/product-scenes";
 import { ProductGallery } from "@/components/product-gallery";
 import { inr, offPercent, savedAmount, sizedPrice, wasPrice } from "@/lib/pricing";
 import { useStore } from "@/components/store";
@@ -20,7 +21,15 @@ const FALLBACK_COLOR = {
   pattern: "weave" as const,
 };
 
-export function ProductPicker({ product, layout }: { product: Product; layout: PickerLayout }) {
+export function ProductPicker({
+  product,
+  layout,
+  rating,
+}: {
+  product: Product;
+  layout: PickerLayout;
+  rating?: { average: number; count: number };
+}) {
   const sizes = productSizes(product);
   const colors = product.colors.length ? product.colors : [FALLBACK_COLOR];
   const [size, setSize] = useState<SizeId>(sizes[0]);
@@ -30,6 +39,17 @@ export function ProductPicker({ product, layout }: { product: Product; layout: P
   const { addWithIntent, setProductId, setCartOpen, count } = useStore();
   const { has, toggle } = useWishlist();
   const liked = has(product.id);
+  const stockLeft = Math.max(0, Math.floor(product.stock ?? 10));
+  const outOfStock = stockLeft <= 0;
+  const maxQty = Math.max(1, Math.min(8, stockLeft || 1));
+  const stockLine = outOfStock ? null : (
+    <p className={cn("pdp__stock", stockLeft <= 5 && "is-low")} aria-live="polite">
+      <span className="pdp__stock-dot" aria-hidden />
+      {stockLeft <= 5
+        ? `Only ${stockLeft} left in stock`
+        : `${stockLeft} left in stock`}
+    </p>
+  );
 
   const color = colors[Math.min(colorIndex, colors.length - 1)] ?? FALLBACK_COLOR;
 
@@ -47,7 +67,7 @@ export function ProductPicker({ product, layout }: { product: Product; layout: P
   }, [product.compareAt, product.price, qty, size]);
 
   function choose(intent: AddIntent) {
-    if (!color?.id) return;
+    if (outOfStock || !color?.id) return;
     addWithIntent(product.id, size, color.id, qty, intent);
     if (intent === "bag") {
       setJustAdded(true);
@@ -55,7 +75,27 @@ export function ProductPicker({ product, layout }: { product: Product; layout: P
     }
   }
 
-  const actions = (
+  const isPage = layout === "page";
+  const fabric = fabricMeta[product.fabric];
+
+  const actions = outOfStock ? (
+    <button type="button" className="btn btn-line" disabled aria-disabled="true">
+      Out of stock · Coming soon
+    </button>
+  ) : isPage ? (
+    <>
+      <button
+        type="button"
+        className={cn("btn btn-line", justAdded && "is-added")}
+        onClick={() => choose("bag")}
+      >
+        {justAdded ? "Added to bag" : "Add to bag"}
+      </button>
+      <button type="button" className="btn btn-solid" onClick={() => choose("checkout")}>
+        Buy now
+      </button>
+    </>
+  ) : (
     <>
       <button
         type="button"
@@ -75,8 +115,260 @@ export function ProductPicker({ product, layout }: { product: Product; layout: P
     </>
   );
 
+  if (isPage) {
+    const highlights = [fabric.label, product.includes, ...product.features.slice(0, 1)].filter(Boolean);
+    const category = categoryInfo(product.category);
+    const optionImage = sceneFor(product);
+    const hasDescription =
+      Boolean(product.description) && product.description.trim() !== product.summary.trim();
+
+    return (
+      <div className="pdp pdp--page pdp--cart pdp--shop">
+        <ProductGallery
+          product={product}
+          color={color}
+          layout={layout}
+          liked={liked}
+          onToggleWish={() => toggle(product.id)}
+        />
+
+        <div className="pdp__copy">
+          <h1 className="pdp__title">{product.name}</h1>
+
+          <p className="pdp__highlights">
+            {highlights.map((item, index) => (
+              <span key={item}>
+                {index > 0 ? <i aria-hidden>|</i> : null}
+                {item}
+              </span>
+            ))}
+          </p>
+
+          {rating ? (
+            <a className="pdp__rating" href="#reviews">
+              <span className="pdp__rating-stars" aria-hidden>
+                {"★★★★★".slice(0, Math.round(rating.average))}
+                <span>{"★★★★★".slice(Math.round(rating.average))}</span>
+              </span>
+              {rating.count > 0
+                ? `${rating.average.toFixed(1)} · ${rating.count} ${rating.count === 1 ? "review" : "reviews"}`
+                : "No reviews yet · Write one"}
+            </a>
+          ) : null}
+
+          {outOfStock ? (
+            <p className="tag tag-inline" data-tone="ink">
+              Out of stock · Coming soon
+            </p>
+          ) : product.tag ? (
+            <p className="tag tag-inline" data-tone="ink">
+              {product.tag}
+            </p>
+          ) : null}
+
+          {colors.length > 1 ? (
+            <fieldset className="pdp__options">
+              <legend>Available options:</legend>
+              <div className="pdp__option-row">
+                {colors.map((swatch, index) => (
+                  <button
+                    key={swatch.id}
+                    type="button"
+                    className="pdp__option"
+                    aria-pressed={index === colorIndex}
+                    aria-label={swatch.name}
+                    title={swatch.name}
+                    onClick={() => setColorIndex(index)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={optionImage} alt="" />
+                    <span className="pdp__option-tint" style={{ background: swatch.hex }} aria-hidden />
+                    <span className="pdp__option-name">{swatch.name}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="pdp__option-note">
+                <strong>Note:</strong> Colour may vary slightly from the images shown. Selected:{" "}
+                {color.name}.
+              </p>
+            </fieldset>
+          ) : null}
+
+          {sizes.length > 1 ? (
+            <fieldset className="choice-set pdp__sizes">
+              <legend>Size</legend>
+              <div className="choice-row">
+                {sizes.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className="choice"
+                    aria-pressed={size === option}
+                    onClick={() => setSize(option)}
+                  >
+                    <strong>{sizeMeta[option].label}</strong>
+                    <span>{inr(sizedPrice(product.price, option))}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="pdp__option-note">{sizeMeta[size].detail}</p>
+            </fieldset>
+          ) : (
+            <p className="size-note">{product.sizeDetail ?? sizeMeta[size].detail}</p>
+          )}
+
+          <div className="pdp__price-block">
+            <p className="price price-lg pdp__price">
+              <strong>{inr(pricing.line)}</strong>
+              {pricing.off > 0 ? <s className="was">{inr(pricing.was)}</s> : null}
+              {pricing.off > 0 ? <em className="off">{pricing.off}% OFF</em> : null}
+            </p>
+            <p className="pdp__tax">Inclusive of all taxes.</p>
+            {pricing.save > 0 ? (
+              <p className="save-line pdp__save">You save {inr(pricing.save)} on this selection.</p>
+            ) : null}
+          </div>
+
+          <div className="qty-row pdp__qty">
+            <span id={`${product.id}-qty`}>Quantity</span>
+            <div className="qty" role="group" aria-labelledby={`${product.id}-qty`}>
+              <button
+                type="button"
+                onClick={() => setQty((value) => Math.max(1, value - 1))}
+                aria-label="Decrease quantity"
+              >
+                −
+              </button>
+              <span>{qty}</span>
+              <button
+                type="button"
+                onClick={() => setQty((value) => Math.min(maxQty, value + 1))}
+                disabled={qty >= maxQty}
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+            {stockLine}
+          </div>
+
+          <div className="modal-actions pdp__actions">{actions}</div>
+          {justAdded || count > 0 ? (
+            <button type="button" className="text-link pdp__view-bag" onClick={() => setCartOpen(true)}>
+              View bag{count > 0 ? ` (${count})` : ""}
+            </button>
+          ) : null}
+
+          <div className="pdp__folds">
+            <details className="pdp__fold" open>
+              <summary>Product description</summary>
+              <div className="pdp__fold-body">
+                <p className="pdp__fold-lead">{product.summary}</p>
+                {hasDescription ? <p>{product.description}</p> : null}
+                <p>{fabric.guide}</p>
+                <p>
+                  <strong>In the box:</strong> {product.includes}.
+                </p>
+              </div>
+            </details>
+
+            <details className="pdp__fold">
+              <summary>Materials</summary>
+              <div className="pdp__fold-body">
+                {product.features.length > 0 ? (
+                  <ul className="pdp__feature-points">
+                    {product.features.map((feature) => (
+                      <li key={feature}>{feature}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                <dl className="pdp__specs">
+                  <div>
+                    <dt>Fabric</dt>
+                    <dd>
+                      {fabric.label} — {fabric.line}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Colours</dt>
+                    <dd>{colors.map((c) => c.name).join(", ")}</dd>
+                  </div>
+                  <div>
+                    <dt>Collection</dt>
+                    <dd>{category.label}</dd>
+                  </div>
+                </dl>
+              </div>
+            </details>
+
+            <details className="pdp__fold">
+              <summary>Care and clean</summary>
+              <div className="pdp__fold-body">
+                <p>{product.care ?? fabric.care}</p>
+                <ul className="pdp__feature-points">
+                  <li>Wash before first use to settle the dye and soften the cloth.</li>
+                  <li>Wash dark and light colours separately.</li>
+                  <li>Dry in the shade to keep colours clear for longer.</li>
+                </ul>
+                <p>
+                  Full notes for every fabric are on the <Link href="/care">care page</Link>.
+                </p>
+              </div>
+            </details>
+
+            <details className="pdp__fold">
+              <summary>Size and delivery</summary>
+              <div className="pdp__fold-body">
+                <ul className="pdp__feature-points">
+                  {sizes.map((s) => (
+                    <li key={s}>
+                      {sizeMeta[s].label}: {sizeMeta[s].detail} · {inr(sizedPrice(product.price, s))}
+                    </li>
+                  ))}
+                </ul>
+                {product.sizeDetail ? <p>{product.sizeDetail}</p> : null}
+                <p>
+                  Free shipping from ₹{site.freeShippingAt.toLocaleString("en-IN")}. Cash on delivery
+                  is available in the bag. See the <Link href="/size-guide">size guide</Link> and{" "}
+                  <Link href="/shipping">shipping &amp; returns</Link>.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div className="pdp-sticky" aria-label="Add to bag">
+          <div className="pdp-sticky__price">
+            <strong>{inr(pricing.line)}</strong>
+            <span>
+              {sizeMeta[size].label} · {color.name} · Qty {qty}
+            </span>
+          </div>
+          <div className="pdp-sticky__actions">
+            <button
+              type="button"
+              className={cn("btn btn-line", justAdded && "is-added")}
+              onClick={() => choose("bag")}
+              disabled={outOfStock}
+            >
+              {justAdded ? "Added" : "Add to bag"}
+            </button>
+            <button
+              type="button"
+              className="btn btn-solid"
+              onClick={() => choose("checkout")}
+              disabled={outOfStock}
+            >
+              Buy now
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={cn("pdp", layout === "page" && "pdp--page", layout === "page" && "pdp--cart")}>
+    <div className="pdp">
       <ProductGallery
         product={product}
         color={color}
@@ -90,16 +382,27 @@ export function ProductPicker({ product, layout }: { product: Product; layout: P
         <h1 id={layout === "modal" ? "product-title" : undefined} className="pdp__title">
           {product.name}
         </h1>
-        {product.tag && (
+        {rating ? (
+          <a className="pdp__rating" href="#reviews">
+            <span className="pdp__rating-stars" aria-hidden>
+              {"★★★★★".slice(0, Math.round(rating.average))}
+              <span>{"★★★★★".slice(Math.round(rating.average))}</span>
+            </span>
+            {rating.count > 0
+              ? `${rating.average.toFixed(1)} · ${rating.count} ${rating.count === 1 ? "review" : "reviews"}`
+              : "No reviews yet · Write one"}
+          </a>
+        ) : null}
+        {outOfStock ? (
+          <p className="tag tag-inline" data-tone="ink">
+            Out of stock · Coming soon
+          </p>
+        ) : product.tag ? (
           <p className="tag tag-inline" data-tone="ink">
             {product.tag}
           </p>
-        )}
-        <p className="pdp__summary">{product.summary}</p>
-        {layout === "page" && product.description ? (
-          <p className="pdp__description">{product.description}</p>
         ) : null}
-
+        <p className="pdp__summary">{product.summary}</p>
         {product.features.length > 0 ? (
           <ul className="pdp__feature-points">
             {product.features.map((feature) => (
@@ -174,15 +477,17 @@ export function ProductPicker({ product, layout }: { product: Product; layout: P
               −
             </button>
             <span>{qty}</span>
-            <button
-              type="button"
-              onClick={() => setQty((value) => Math.min(8, value + 1))}
-              aria-label="Increase quantity"
-            >
-              +
-            </button>
+              <button
+                type="button"
+                onClick={() => setQty((value) => Math.min(maxQty, value + 1))}
+                disabled={qty >= maxQty}
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+            {stockLine}
           </div>
-        </div>
 
         <div className="modal-actions pdp__actions">{actions}</div>
 
@@ -204,28 +509,6 @@ export function ProductPicker({ product, layout }: { product: Product; layout: P
 
       </div>
 
-      {layout === "page" ? (
-        <div className="pdp-sticky" aria-label="Add to bag">
-          <div className="pdp-sticky__price">
-            <strong>{inr(pricing.line)}</strong>
-            <span>
-              {sizeMeta[size].label} · {color.name} · Qty {qty}
-            </span>
-          </div>
-          <div className="pdp-sticky__actions">
-            <button
-              type="button"
-              className={cn("btn btn-solid", justAdded && "is-added")}
-              onClick={() => choose("bag")}
-            >
-              {justAdded ? "Added" : "Add to bag"}
-            </button>
-            <button type="button" className="btn btn-line" onClick={() => choose("checkout")}>
-              Buy now
-            </button>
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }

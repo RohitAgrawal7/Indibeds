@@ -67,9 +67,7 @@ async function CollectionDetail({ params }: { params: Promise<{ slug: string }> 
         </div>
       }
     >
-      <p className="category-page__blurb">
-        {category.blurb || category.description}. Card prices are the single size unless noted.
-      </p>
+     
     </CategoryScreen>
   );
 }

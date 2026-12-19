@@ -11,6 +11,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/orders", label: "Orders", icon: "orders", countKey: "orders" },
   { href: "/admin/products", label: "Products", icon: "products", countKey: "products" },
   { href: "/admin/categories", label: "Categories", icon: "categories", countKey: "categories" },
+  { href: "/admin/banners", label: "Banners", icon: "banners" },
   { href: "/admin/users", label: "Users", icon: "users", countKey: "users" },
   { href: "/admin/coupons", label: "Coupons", icon: "coupons" },
   { href: "/admin/offers", label: "Offers", icon: "offers" },

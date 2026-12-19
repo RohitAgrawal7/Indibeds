@@ -8,6 +8,7 @@
     "tag": "Bestseller",
     "price": 1499,
     "compareAt": 2100,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276922631-5o6cqq.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276922631-5o6cqq.jpg",
@@ -74,6 +75,7 @@
     "tag": "",
     "price": 1899,
     "compareAt": 2650,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276941380-i9fc7j.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276941380-i9fc7j.jpg",
@@ -134,6 +136,7 @@
     "tag": "",
     "price": 2299,
     "compareAt": 3200,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276958056-uiwzwy.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276958056-uiwzwy.jpg",
@@ -194,6 +197,7 @@
     "tag": "",
     "price": 999,
     "compareAt": 1400,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276818129-ucg1w1.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276818129-ucg1w1.jpg",
@@ -255,6 +259,7 @@
     "tag": "Winter warm",
     "price": 1799,
     "compareAt": 2500,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277052811-wbc7gk.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277052811-wbc7gk.jpg",
@@ -315,6 +320,7 @@
     "tag": "",
     "price": 1299,
     "compareAt": 1800,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277129230-x1aysd.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277129230-x1aysd.jpg",
@@ -375,6 +381,7 @@
     "tag": "",
     "price": 2099,
     "compareAt": 2950,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277188287-4sidqe.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277188287-4sidqe.jpg",
@@ -435,6 +442,7 @@
     "tag": "Bestseller",
     "price": 1699,
     "compareAt": 2400,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277270384-z7uz7x.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277270384-z7uz7x.jpg",
@@ -495,6 +503,7 @@
     "tag": "",
     "price": 2499,
     "compareAt": 3500,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277302348-y4zgnm.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277302348-y4zgnm.jpg",
@@ -555,6 +564,7 @@
     "tag": "Winter warm",
     "price": 1999,
     "compareAt": 2800,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277285496-dsyk2o.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277285496-dsyk2o.jpg",
@@ -615,6 +625,7 @@
     "tag": "Wedding edit",
     "price": 3499,
     "compareAt": 4900,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277228643-bdbnuf.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277228643-bdbnuf.jpg",
@@ -675,6 +686,7 @@
     "tag": "Wedding edit",
     "price": 2899,
     "compareAt": 4050,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277167656-vo1bv5.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277167656-vo1bv5.jpg",
@@ -735,6 +747,7 @@
     "tag": "Wedding edit",
     "price": 3999,
     "compareAt": 5600,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277208301-ffaebm.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277208301-ffaebm.jpg",
@@ -795,6 +808,7 @@
     "tag": "",
     "price": 2499,
     "compareAt": 3500,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277247561-jyw6u9.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277247561-jyw6u9.jpg",
@@ -855,6 +869,7 @@
     "tag": "Bestseller",
     "price": 1499,
     "compareAt": 2100,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276894526-qo3df9.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276894526-qo3df9.jpg",
@@ -915,6 +930,7 @@
     "tag": "",
     "price": 1399,
     "compareAt": 1700,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276876343-i5gt8b.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276876343-i5gt8b.jpg",
@@ -981,6 +997,7 @@
     "tag": "",
     "price": 1649,
     "compareAt": 2300,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277087446-7ti0x8.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277087446-7ti0x8.jpg",
@@ -1041,6 +1058,7 @@
     "tag": "Winter warm",
     "price": 1899,
     "compareAt": 2650,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277103782-ivtp69.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277103782-ivtp69.jpg",
@@ -1101,6 +1119,7 @@
     "tag": "Bestseller",
     "price": 2199,
     "compareAt": 3100,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277376853-jif0qj.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277376853-jif0qj.jpg",
@@ -1161,6 +1180,7 @@
     "tag": "",
     "price": 2799,
     "compareAt": 3900,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277405915-iqg9ak.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277405915-iqg9ak.jpg",
@@ -1221,6 +1241,7 @@
     "tag": "Winter warm",
     "price": 3299,
     "compareAt": 4600,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277390553-fjydy2.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277390553-fjydy2.jpg",
@@ -1281,6 +1302,7 @@
     "tag": "",
     "price": 3599,
     "compareAt": 5050,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277421815-oo79ee.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277421815-oo79ee.jpg",
@@ -1341,6 +1363,7 @@
     "tag": "",
     "price": 549,
     "compareAt": 750,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276477117-8ede37.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276477117-8ede37.jpg",
@@ -1388,7 +1411,7 @@
     "care": "",
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-14T19:28:07.800Z"
+    "updatedAt": "2026-12-19T20:57:08.473Z"
   },
   {
     "id": "satin-pillow",
@@ -1399,6 +1422,7 @@
     "tag": "",
     "price": 749,
     "compareAt": 1050,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276497356-ie4wuw.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276497356-ie4wuw.jpg",
@@ -1457,6 +1481,7 @@
     "tag": "",
     "price": 599,
     "compareAt": 850,
+    "stock": 10,
     "image": "/collections/pillows.jpg",
     "images": [
       "/collections/pillows.jpg",
@@ -1516,6 +1541,7 @@
     "tag": "",
     "price": 499,
     "compareAt": 700,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277004231-xgxbo8.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277004231-xgxbo8.jpg",
@@ -1575,6 +1601,7 @@
     "tag": "",
     "price": 899,
     "compareAt": 1250,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276984804-qrj3q9.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276984804-qrj3q9.jpg",
@@ -1633,6 +1660,7 @@
     "tag": "",
     "price": 1499,
     "compareAt": 2100,
+    "stock": 10,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277344954-l515hb.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277344954-l515hb.jpg",

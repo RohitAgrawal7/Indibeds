@@ -155,6 +155,9 @@ export function AccountPanel({ user }: { user: AccountUser }) {
       </form>
 
       <div className="auth-actions">
+        <Link className="btn btn-line" href="/account/orders">
+          Order history
+        </Link>
         <Link className="btn btn-line" href="/wishlist">
           Wishlist
         </Link>

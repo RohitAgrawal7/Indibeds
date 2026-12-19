@@ -17,24 +17,9 @@ export async function ProductLinePage({ id }: { id: CategoryId }) {
       products={products}
       image={line.image}
       imageAlt={line.label}
-      after={
-        <div className="category-more">
-          <p className="eyebrow">More from the house</p>
-          <h2 className="category-more__title">Other product lines</h2>
-          <ul className="category-more__list">
-            {others.map((item) => (
-              <li key={item.id}>
-                <Link href={item.href}>{item.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      }
+     
     >
-      <p className="category-page__blurb">
-        {line.blurb}. Card prices are the single size unless noted. Open a piece for colour, size,
-        quantity, and the live saving before you add to the bag.
-      </p>
+     
     </CategoryScreen>
   );
 }

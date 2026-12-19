@@ -1,0 +1,44 @@
+[
+  {
+    "id": "wedding",
+    "eyebrow": "Indibeds",
+    "title": "Wedding Special",
+    "line": "Royal ceremony rooms — every piece listed for the bridal bed.",
+    "ctaLabel": "Shop wedding",
+    "ctaHref": "/wedding-specials",
+    "image": "/banners/hero-wedding-royal.jpg",
+    "imageAlt": "Royal wedding bedroom with elegant ivory and gold bedding",
+    "sortOrder": 1,
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-12-19T20:57:39.534Z"
+  },
+  {
+    "id": "comfort",
+    "eyebrow": "Indibeds",
+    "title": "Family Comfort",
+    "line": "Soft nights for the whole house — cloth chosen for real sleep.",
+    "ctaLabel": "Shop bedsheets",
+    "ctaHref": "/solid-bedsheets",
+    "image": "/banners/hero-family-emotion.jpg",
+    "imageAlt": "Happy family sharing an emotional moment on premium bedsheets",
+    "sortOrder": 2,
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "festive",
+    "eyebrow": "Indibeds",
+    "title": "The Festive Edit",
+    "line": "Season beds, clear sizes, cloth you can see.",
+    "ctaLabel": "Shop solids",
+    "ctaHref": "/solid-bedsheets",
+    "image": "/banners/hero-festive-pattern.jpg",
+    "imageAlt": "Woman seated on a premium festive bed with geometric block-print bedsheets",
+    "sortOrder": 3,
+    "published": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  }
+]

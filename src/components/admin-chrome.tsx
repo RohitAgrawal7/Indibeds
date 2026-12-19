@@ -47,6 +47,14 @@ function NavIcon({ name }: { name: string }) {
           <path d="M4 6h16M4 12h10M4 18h16" />
         </svg>
       );
+    case "banners":
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <circle cx="8.5" cy="10" r="1.5" />
+          <path d="M21 16l-5-5-4 4-2.5-2.5L3 19" />
+        </svg>
+      );
     case "users":
       return (
         <svg {...common}>
@@ -89,7 +97,7 @@ const NAV_GROUPS = [
   },
   {
     label: "Catalog",
-    hrefs: ["/admin/products", "/admin/categories"],
+    hrefs: ["/admin/products", "/admin/categories", "/admin/banners"],
   },
   {
     label: "Commerce",

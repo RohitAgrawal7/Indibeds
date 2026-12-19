@@ -38,6 +38,7 @@ export function seedProducts(): CatalogProduct[] {
     tag: product.tag ?? "",
     price: product.price,
     compareAt: Math.round((product.price * 1.4) / 50) * 50,
+    stock: 10,
     image: sceneFor(product),
     images: [sceneFor(product), hoverSceneFor(product, sceneFor(product))],
     summary: product.summary,

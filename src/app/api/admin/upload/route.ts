@@ -8,6 +8,7 @@ const ALLOWED = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
 function safeFolder(value: string | null) {
   if (value === "categories") return "categories";
+  if (value === "banners") return "banners";
   return "products";
 }
 

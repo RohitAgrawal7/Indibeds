@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ComponentType } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useCatalog } from "@/components/catalog-provider";
-import { searchProducts } from "@/lib/catalog";
+import type { Product } from "@/lib/types";
 import {
   collectionGroups,
   exploreCollections,
@@ -104,6 +103,23 @@ function CollectionsDropdown({
 }) {
   const panelId = useId();
   const wrapRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | null>(null);
+
+  function cancelClose() {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }
+
+  function scheduleClose() {
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => {
+      onClose();
+    }, 160);
+  }
+
+  useEffect(() => () => cancelClose(), []);
 
   useEffect(() => {
     if (!open) return;
@@ -117,8 +133,12 @@ function CollectionsDropdown({
   return (
     <div
       ref={wrapRef}
-      onMouseEnter={onOpen}
-      onMouseLeave={onClose}
+      className="flex h-full items-center"
+      onMouseEnter={() => {
+        cancelClose();
+        onOpen();
+      }}
+      onMouseLeave={scheduleClose}
     >
       <button
         type="button"
@@ -136,6 +156,8 @@ function CollectionsDropdown({
           id={panelId}
           role="menu"
           className="nav-mega"
+          onMouseEnter={cancelClose}
+          onMouseLeave={scheduleClose}
         >
           <div className="nav-mega__grid">
             {collectionGroups.map((group) => (
@@ -160,25 +182,46 @@ function CollectionsDropdown({
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
-  const catalog = useCatalog();
   const { count, setCartOpen, menuOpen, setMenuOpen, setProductId } = useStore();
   const { count: wishCount } = useWishlist();
   const [openMenu, setOpenMenu] = useState<"collections" | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [accountName, setAccountName] = useState("");
+  const [accountEmail, setAccountEmail] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Product[]>([]);
+  const [searching, setSearching] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
   const [overBanner, setOverBanner] = useState(false);
   const [pathSeen, setPathSeen] = useState(pathname);
+  const lastScrollY = useRef(0);
 
   if (pathname !== pathSeen) {
     setPathSeen(pathname);
     setOpenMenu(null);
     setSearchOpen(false);
+    setAccountOpen(false);
+    setNavHidden(false);
   }
 
   useEffect(() => {
+    lastScrollY.current = window.scrollY;
     function onScroll() {
-      setScrolled(window.scrollY > 24);
+      const y = window.scrollY;
+      const delta = y - lastScrollY.current;
+      setScrolled(y > 24);
+      if (y < 60) {
+        setNavHidden(false);
+      } else if (delta > 6 && y > 96) {
+        setNavHidden(true);
+        setOpenMenu(null);
+      } else if (delta < -6) {
+        setNavHidden(false);
+      }
+      lastScrollY.current = y;
     }
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -187,30 +230,93 @@ export function Header() {
 
   useEffect(() => {
     const check = () =>
-      setOverBanner(
-        Boolean(
-          document.querySelector(".category-hero--media, .hero-banner"),
-        ),
-      );
+      setOverBanner(Boolean(document.querySelector(".hero-banner")));
     check();
     const timer = window.setTimeout(check, 50);
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
   useEffect(() => {
-    if (!menuOpen && !searchOpen && !openMenu) return;
+    let alive = true;
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { user?: { name?: string; email?: string } } | null) => {
+        if (!alive) return;
+        setSignedIn(Boolean(data?.user));
+        setAccountName(data?.user?.name?.trim() ?? "");
+        setAccountEmail(data?.user?.email ?? "");
+      })
+      .catch(() => {
+        if (alive) setSignedIn(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen && !searchOpen && !openMenu && !accountOpen) return;
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setMenuOpen(false);
         setSearchOpen(false);
         setOpenMenu(null);
+        setAccountOpen(false);
+      }
+    }
+    function onPointer(event: MouseEvent) {
+      const target = event.target as Node | null;
+      if (target && !(target as Element).closest?.(".account-menu")) {
+        setAccountOpen(false);
       }
     }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen, openMenu, searchOpen, setMenuOpen]);
+    window.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointer);
+    };
+  }, [accountOpen, menuOpen, openMenu, searchOpen, setMenuOpen]);
 
-  const results = searchProducts(query, catalog).slice(0, 6);
+  async function signOut() {
+    setAccountOpen(false);
+    setMenuOpen(false);
+    await fetch("/api/auth/logout", { method: "POST" });
+    setSignedIn(false);
+    setAccountName("");
+    setAccountEmail("");
+    router.push("/login");
+    router.refresh();
+  }
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!searchOpen || q.length < 2) {
+      setResults([]);
+      setSearching(false);
+      return;
+    }
+    const controller = new AbortController();
+    setSearching(true);
+    const timer = window.setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(q)}&limit=6`, { signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { products?: Product[] } | null) => {
+          setResults(data?.products ?? []);
+          setSearching(false);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setResults([]);
+            setSearching(false);
+          }
+        });
+    }, 180);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [query, searchOpen]);
   const isHome = pathname === "/";
   const bannerMode = isHome || overBanner;
   const solid = !bannerMode || scrolled || searchOpen || menuOpen || openMenu !== null;
@@ -252,10 +358,11 @@ export function Header() {
     <>
       <header
         className={cn(
-          "site-header sticky top-0 z-40 transition-[border-color,box-shadow,color] duration-300 ease-out",
+          "site-header sticky top-0 z-40 transition-[transform,border-color,box-shadow,color] duration-300 ease-out",
           solid ? "site-header--solid" : "site-header--clear",
           bannerMode && "site-header--home",
           overBanner && "site-header--banner",
+          navHidden && !searchOpen && !menuOpen && openMenu === null && "site-header--hidden",
         )}
       >
         <div className="mx-auto grid h-[var(--header)] w-[min(1240px,calc(100%-28px))] grid-cols-[1fr_auto] items-center gap-3 xl:grid-cols-[auto_1fr_auto]">
@@ -314,13 +421,60 @@ export function Header() {
             >
               <IconSearch />
             </button>
-            <Link
-              href="/account"
-              className={cn(iconBtn, "hidden sm:inline-flex")}
-              aria-label="Account"
-            >
-              <IconUser />
-            </Link>
+            <div className="account-menu">
+              <button
+                className={iconBtn}
+                type="button"
+                aria-label="Account"
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setAccountOpen((open) => !open);
+                }}
+              >
+                <IconUser />
+              </button>
+              {accountOpen ? (
+                <div className="account-menu__panel" role="menu">
+                  {signedIn ? (
+                    <>
+                      <div className="account-menu__who">
+                        <span className="account-menu__avatar" aria-hidden>
+                          {(accountName || "U").slice(0, 1).toUpperCase()}
+                        </span>
+                        <div>
+                          <strong>{accountName || "Your account"}</strong>
+                          {accountEmail ? <span>{accountEmail}</span> : null}
+                        </div>
+                      </div>
+                      <Link
+                        role="menuitem"
+                        href="/account/orders"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        Order history
+                      </Link>
+                      <Link role="menuitem" href="/account" onClick={() => setAccountOpen(false)}>
+                        User profile
+                      </Link>
+                      <button role="menuitem" type="button" onClick={signOut}>
+                        Sign out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link role="menuitem" href="/login" onClick={() => setAccountOpen(false)}>
+                        Sign in
+                      </Link>
+                      <Link role="menuitem" href="/register" onClick={() => setAccountOpen(false)}>
+                        Create account
+                      </Link>
+                    </>
+                  )}
+                </div>
+              ) : null}
+            </div>
             <Link
               href="/wishlist"
               className={cn("relative", iconBtn, "site-icon-btn--narrow-hidden")}
@@ -390,21 +544,34 @@ export function Header() {
             </form>
             {query.trim().length >= 2 && (
               <ul className="mx-auto mt-3 grid w-[min(1240px,calc(100%-28px))] list-none gap-1.5">
-                {results.length === 0 && (
+                {searching && <li className="text-muted">Searching…</li>}
+                {!searching && results.length === 0 && (
                   <li className="text-muted">Nothing matches that yet.</li>
                 )}
-                {results.map((product) => (
-                  <li key={product.id}>
+                {!searching &&
+                  results.map((product) => (
+                    <li key={product.id}>
+                      <Link
+                        href={`/product/${product.id}`}
+                        className="grid border-b border-[color:var(--line)] py-2.5"
+                        onClick={() => setSearchOpen(false)}
+                      >
+                        <strong>{product.name}</strong>
+                        <span className="text-sm text-muted">{product.summary}</span>
+                      </Link>
+                    </li>
+                  ))}
+                {!searching && results.length > 0 && (
+                  <li>
                     <Link
-                      href={`/product/${product.id}`}
-                      className="grid border-b border-[color:var(--line)] py-2.5"
+                      href={`/search?q=${encodeURIComponent(query.trim())}`}
+                      className="text-link"
                       onClick={() => setSearchOpen(false)}
                     >
-                      <strong>{product.name}</strong>
-                      <span className="text-sm text-muted">{product.summary}</span>
+                      See all results
                     </Link>
                   </li>
-                ))}
+                )}
               </ul>
             )}
           </div>
@@ -465,13 +632,39 @@ export function Header() {
           <p className="mt-5 text-[12px] uppercase tracking-[0.14em] text-gold">
             Your account
           </p>
-          <Link
-            href="/account"
-            className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
-            onClick={() => setMenuOpen(false)}
-          >
-            Account
-          </Link>
+          {signedIn ? (
+            <>
+              <Link
+                href="/account/orders"
+                className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
+                onClick={() => setMenuOpen(false)}
+              >
+                Order history
+              </Link>
+              <Link
+                href="/account"
+                className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
+                onClick={() => setMenuOpen(false)}
+              >
+                User profile
+              </Link>
+              <button
+                type="button"
+                className="border-b border-[color:var(--line)] py-3.5 text-left font-display text-[1.1rem]"
+                onClick={signOut}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"
+              onClick={() => setMenuOpen(false)}
+            >
+              Sign in
+            </Link>
+          )}
           <Link
             href="/wishlist"
             className="border-b border-[color:var(--line)] py-3.5 font-display text-[1.1rem]"

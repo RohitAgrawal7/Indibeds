@@ -2,20 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import {
-  footerPolicyLinks,
-  footerQuickLinks,
-  popularSearches,
-  site,
-  socialLinks,
-} from "@/lib/site";
-import {
-  IconArrowRight,
-  IconFacebook,
-  IconInstagram,
-  IconWhatsApp,
-} from "@/components/icons";
+import { popularSearches, site, socialLinks } from "@/lib/site";
+import { PRODUCT_LINES } from "@/lib/product-lines";
+import { IconFacebook, IconInstagram, IconWhatsApp } from "@/components/icons";
 
 const socialIcon = {
   instagram: IconInstagram,
@@ -24,47 +13,28 @@ const socialIcon = {
 } as const;
 
 export function Footer() {
-  const [email, setEmail] = useState("");
-  const [note, setNote] = useState<string | null>(null);
-
-  function onNewsletter(event: React.FormEvent) {
-    event.preventDefault();
-    const value = email.trim();
-    if (!value || !value.includes("@")) {
-      setNote("Enter a valid email to stay on the list.");
-      return;
-    }
-    setNote("Saved on this device for now — the studio list is not connected yet.");
-    setEmail("");
-  }
-
   return (
     <footer className="footer">
+      <div className="foot-bar">
+        <div className="wrap foot-bar__inner">
+          <p>
+            <strong>Free shipping</strong>
+            <span>On orders of ₹{site.freeShippingAt.toLocaleString("en-IN")} and above</span>
+          </p>
+          <p>
+            <strong>Cash on delivery</strong>
+            <span>Pay when the order arrives</span>
+          </p>
+          <p>
+            <strong>Studio hours</strong>
+            <span>{site.hours}</span>
+          </p>
+        </div>
+      </div>
+
       <div className="wrap foot-top">
-        <div className="foot-col">
-          <p className="foot-title">Quick links</p>
-          <ul>
-            {footerQuickLinks.map((item) => (
-              <li key={item.href + item.label}>
-                <Link href={item.href}>{item.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="foot-col">
-          <p className="foot-title">Policies</p>
-          <ul>
-            {footerPolicyLinks.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href}>{item.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="foot-newsletter">
-          <div className="foot-brand-row">
+        <div className="foot-brand">
+          <Link href="/" className="foot-brand-row" aria-label="Indibeds home">
             <Image
               src="/brand/logo-header.png"
               alt="Indibeds — beauty in every thread"
@@ -73,32 +43,69 @@ export function Footer() {
               sizes="240px"
               className="site-logo site-logo--foot"
             />
-          </div>
-          <h2 className="foot-news-title">Unlock exclusive updates and offers</h2>
-          <p className="foot-news-copy">
-            Subscribe for wedding edits, FOMO Sale drops, and The 1500 Store news from {site.city}. No
-            fake reviews — only word when there is something to say.
+          </Link>
+          <p className="foot-brand-copy">
+            Bedding for the feeling of home. Considered colours, prints, and comfort layers from
+            Indibeds, established in {site.city} in {site.established}.
           </p>
-          <form className="foot-news-form" onSubmit={onNewsletter}>
-            <label className="sr-only" htmlFor="newsletter-email">
-              Email
-            </label>
-            <input
-              id="newsletter-email"
-              type="email"
-              name="email"
-              autoComplete="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <button type="submit" aria-label="Subscribe">
-              <IconArrowRight className="icon" />
-            </button>
-          </form>
-          {note ? <p className="foot-note">{note}</p> : null}
-          <div className="foot-social" aria-label="Social">
+        </div>
+
+        <div className="foot-col foot-col--shop">
+          <h2 className="foot-title">Shop bedding</h2>
+          <ul>
+            {PRODUCT_LINES.map((line) => (
+              <li key={line.id}>
+                <Link href={line.href}>{line.label}</Link>
+              </li>
+            ))}
+            <li><Link href="/wedding-specials">Wedding Special</Link></li>
+            <li><Link href="/the-1500-store">The 1500 Store</Link></li>
+            <li><Link href="/new-arrivals">New Arrivals</Link></li>
+            <li><Link href="/sale">FOMO Sale</Link></li>
+          </ul>
+        </div>
+
+        <div className="foot-col">
+          <h2 className="foot-title">Help & information</h2>
+          <ul>
+            <li><Link href="/about">About Indibeds</Link></li>
+            <li><Link href="/contact">Contact us</Link></li>
+            <li><Link href="/faq">Frequently asked questions</Link></li>
+            <li><Link href="/shipping">Shipping & returns</Link></li>
+            <li><Link href="/size-guide">Size guide</Link></li>
+            <li><Link href="/care">Fabric care</Link></li>
+            <li><Link href="/privacy">Privacy policy</Link></li>
+            <li><Link href="/terms">Terms & conditions</Link></li>
+          </ul>
+        </div>
+
+        <div className="foot-contact-card">
+          <h2 className="foot-title">Talk to our team</h2>
+          <p className="foot-contact-intro">
+            Need help choosing a size, finding a product, or checking an order?
+          </p>
+          <a className="foot-contact-line" href={`tel:${site.phoneTel}`}>
+            <span>Call</span><strong>{site.phoneDisplay}</strong>
+          </a>
+          <a className="foot-contact-line" href={`mailto:${site.email}`}>
+            <span>Email</span><strong>{site.email}</strong>
+          </a>
+          <p className="foot-contact-location">
+            {site.city}, {site.region}, {site.country}<br />
+            {site.hours}
+          </p>
+          <a
+            className="foot-whatsapp"
+            href={site.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <IconWhatsApp className="icon" />
+            Chat on WhatsApp
+          </a>
+          <div className="foot-social" role="group" aria-label="Follow Indibeds">
             {socialLinks.map((item) => {
+              if (item.id === "whatsapp") return null;
               const Icon = socialIcon[item.id];
               return (
                 <a
@@ -114,22 +121,19 @@ export function Footer() {
               );
             })}
           </div>
-          <p className="foot-contact">
-            <a href={`tel:${site.phoneTel}`}>{site.phoneDisplay}</a>
-            {" · "}
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <br />
-            {site.city}, {site.region} · {site.hours}
-          </p>
         </div>
       </div>
 
       <div className="wrap foot-searches">
-        <p className="foot-title">Popular searches</p>
+        <h2 className="foot-title">Popular searches</h2>
         <p className="foot-search-list">
           {popularSearches.map((item, index) => (
             <span key={item.href + item.label}>
-              {index > 0 ? <span className="foot-search-sep" aria-hidden="true"> | </span> : null}
+              {index > 0 ? (
+                <span className="foot-search-sep" aria-hidden="true">
+                  |
+                </span>
+              ) : null}
               <Link href={item.href}>{item.label}</Link>
             </span>
           ))}
@@ -139,9 +143,15 @@ export function Footer() {
       <div className="foot-legal">
         <div className="wrap foot-legal-inner">
           <p>
-            © {site.established}–2026 Indibeds. {site.tagline}. Studio in {site.city}, {site.region}.
+            © {site.established}–present Indibeds. {site.tagline}. Established in {site.city}, {site.region}.
           </p>
-          <p>A street address is not published. Call or WhatsApp before you plan a visit.</p>
+          <p>
+            <Link href="/privacy">Privacy</Link>
+            <span aria-hidden="true"> · </span>
+            <Link href="/terms">Terms</Link>
+            <span aria-hidden="true"> · </span>
+            <Link href="/shipping">Shipping &amp; returns</Link>
+          </p>
         </div>
       </div>
     </footer>

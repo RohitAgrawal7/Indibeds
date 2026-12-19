@@ -53,6 +53,9 @@ export function ProductEditor({
   const [tag, setTag] = useState(product?.tag ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
   const [compareAt, setCompareAt] = useState(product?.compareAt ? String(product.compareAt) : "");
+  const [stock, setStock] = useState(
+    product?.stock !== undefined ? String(product.stock) : "10",
+  );
   const [images, setImages] = useState(
     product?.images?.length ? product.images : product?.image ? [product.image] : ["", ""],
   );
@@ -113,6 +116,7 @@ export function ProductEditor({
       tag,
       price: Number(price),
       compareAt: compareAt ? Number(compareAt) : 0,
+      stock: stock === "" ? 0 : Math.max(0, Math.floor(Number(stock) || 0)),
       image: images.find(Boolean) ?? "",
       images: images.map((src) => src.trim()).filter(Boolean),
       summary,
@@ -218,6 +222,17 @@ export function ProductEditor({
               min="0"
               value={compareAt}
               onChange={(event) => setCompareAt(event.target.value)}
+            />
+          </label>
+          <label className="full">
+            Stock quantity (set 0 for Out of stock · Coming soon)
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={stock}
+              onChange={(event) => setStock(event.target.value)}
+              placeholder="10"
             />
           </label>
 

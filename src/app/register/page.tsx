@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Crumbs } from "@/components/blocks";
 import { UserAuthForm } from "@/components/user-auth-form";
 import { getCustomer } from "@/lib/customer-session";
 
@@ -22,9 +21,6 @@ async function RegisterScreen() {
   if (await getCustomer()) redirect("/account");
 
   return (
-    <article className="page-stack">
-      <Crumbs items={[{ label: "Register" }]} />
-      <UserAuthForm mode="register" />
-    </article>
+    <UserAuthForm mode="register" />
   );
 }

@@ -6,6 +6,7 @@ import {
   deleteCategoryAction,
   reorderCategoriesAction,
   saveCategoryAction,
+  toggleCategoryPublishedAction,
 } from "@/backend/actions";
 import { categoryHref } from "@/backend/map";
 import type { Category, CategoryTreeNode } from "@/backend/types";
@@ -35,6 +36,7 @@ export function CategoryManager({ tree }: { tree: CategoryTreeNode[] }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   function startCreate() {
     setEditing(null);
@@ -102,6 +104,18 @@ export function CategoryManager({ tree }: { tree: CategoryTreeNode[] }) {
       return;
     }
     if (editing === id) reset();
+    router.refresh();
+  }
+
+  async function togglePublished(category: Category) {
+    setTogglingId(category.id);
+    setError(null);
+    const result = await toggleCategoryPublishedAction(category.id, !category.published);
+    setTogglingId(null);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
     router.refresh();
   }
 
@@ -245,7 +259,10 @@ export function CategoryManager({ tree }: { tree: CategoryTreeNode[] }) {
         {mains.length === 0 ? <p className="admin-empty">No main categories yet.</p> : null}
         <ol className="admin-seq">
           {mains.map((category, index) => (
-            <li key={category.id} className="admin-seq-item">
+            <li
+              key={category.id}
+              className={`admin-seq-item${category.published ? "" : " is-inactive"}`}
+            >
               <em>{String(index + 1).padStart(2, "0")}</em>
               {category.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -258,10 +275,34 @@ export function CategoryManager({ tree }: { tree: CategoryTreeNode[] }) {
                 <small>
                   {category.blurb || category.description || "No short line yet"} · /
                   {category.slug}
-                  {category.published ? "" : " · hidden"}
+                  {category.published ? " · visible on shop" : " · hidden on shop"}
                 </small>
               </div>
               <div className="admin-seq-tools">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={category.published}
+                  className={`admin-toggle${category.published ? " is-active" : ""}`}
+                  disabled={togglingId === category.id}
+                  onClick={() => togglePublished(category)}
+                  title={
+                    category.published
+                      ? "Active on storefront — click to deactivate"
+                      : "Deactivated (hidden) — click to activate"
+                  }
+                >
+                  <span className="admin-toggle-track" aria-hidden="true">
+                    <span className="admin-toggle-knob" />
+                  </span>
+                  <span>
+                    {togglingId === category.id
+                      ? "Saving…"
+                      : category.published
+                        ? "Active"
+                        : "Deactive"}
+                  </span>
+                </button>
                 <button type="button" disabled={index === 0} onClick={() => move(category.id, -1)}>
                   Up
                 </button>

@@ -961,23 +961,58 @@ export function relatedProducts(product: Product, list: Product[] = products) {
     .slice(0, 3);
 }
 
-export function searchProducts(query: string, list: Product[] = products) {
-  const needle = query.trim().toLowerCase();
-  if (needle.length < 2) return [];
-  return list.filter((product) => {
-    const haystack = [
+function normalizeSearch(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function searchHaystack(product: Product) {
+  const category = categoryInfo(product.category);
+  const sizes = productSizes(product);
+  return normalizeSearch(
+    [
       product.name,
       product.summary,
       product.description,
+      product.includes,
       product.category,
+      category.label,
+      category.noun,
       product.tag ?? "",
       fabricMeta[product.fabric].label,
+      product.sizeDetail ?? "",
       ...product.colors.map((color) => color.name),
-    ]
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(needle);
-  });
+      ...sizes.map((size) => sizeMeta[size].label),
+      ...product.features,
+    ].join(" "),
+  );
+}
+
+export function searchProducts(query: string, list: Product[] = products) {
+  const needle = normalizeSearch(query);
+  if (needle.length < 2) return [];
+  const tokens = needle.split(" ").filter((token) => token.length >= 2);
+  if (tokens.length === 0) return [];
+
+  return list
+    .map((product) => {
+      const haystack = searchHaystack(product);
+      const name = normalizeSearch(product.name);
+      const matched = tokens.every((token) => haystack.includes(token));
+      if (!matched) return null;
+      let score = 0;
+      if (name === needle) score += 80;
+      else if (name.startsWith(needle)) score += 50;
+      else if (name.includes(needle)) score += 30;
+      score += tokens.filter((token) => name.includes(token)).length * 8;
+      if ((product.stock ?? 10) > 0) score += 2;
+      return { product, score };
+    })
+    .filter((row): row is { product: Product; score: number } => row !== null)
+    .sort((a, b) => b.score - a.score || a.product.name.localeCompare(b.product.name))
+    .map((row) => row.product);
 }
 
 export function tagTone(tag?: string) {

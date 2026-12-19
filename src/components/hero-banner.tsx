@@ -15,6 +15,7 @@ import { easeOut } from "@/lib/motion";
 
 export type BannerSlide = {
   id: string;
+  eyebrow?: string;
   title: string;
   line: string;
   ctaLabel: string;
@@ -162,7 +163,7 @@ export default function HeroBanner({
               exit={reduce ? undefined : "exit"}
             >
               <motion.p className="hero-banner__eyebrow" variants={reduce ? undefined : copyItem}>
-                Indibeds
+                {slide.eyebrow || "Indibeds"}
               </motion.p>
               <motion.h1 className="hero-banner__title" variants={reduce ? undefined : copyItem}>
                 {slide.title}

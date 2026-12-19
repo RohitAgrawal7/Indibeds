@@ -27,6 +27,10 @@ export function readWishlistIds(): string[] {
   return idsCache;
 }
 
+export function readServerWishlistIds(): string[] {
+  return emptyIds;
+}
+
 export function writeWishlistIds(ids: string[]) {
   idsCache = normalize(ids);
   idsReady = true;

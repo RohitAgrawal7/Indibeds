@@ -39,6 +39,8 @@ export function ProductGallery({
   const [zoom, setZoom] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
+  const [shared, setShared] = useState(false);
+  const isPage = layout === "page";
 
   const safeIndex = Math.min(index, Math.max(0, slides.length - 1));
   const current = slides[safeIndex] ?? slides[0];
@@ -82,6 +84,21 @@ export function ProductGallery({
   }
 
   const imageSrc = current?.src ?? product.image ?? "/collections/bedsheets.jpg";
+
+  async function share() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.name, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 1800);
+    } catch {
+      /* The share sheet was closed. */
+    }
+  }
 
   const stage = (
     <div
@@ -143,31 +160,48 @@ export function ProductGallery({
         </>
       ) : null}
 
-      <div className="pdp-gallery__tools">
+      {isPage ? (
         <button
           type="button"
-          className={cn("pdp-gallery__tool", zoom && "is-on")}
+          className={cn("pdp-gallery__zoom", zoom && "is-on")}
           aria-pressed={zoom}
           onClick={() => setZoom((value) => !value)}
         >
-          Zoom
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          {zoom ? "Zoom on" : "Zoom"}
         </button>
-        <button
-          type="button"
-          className="pdp-gallery__tool"
-          onClick={() => {
-            setFullscreen(true);
-            setZoom(false);
-          }}
-        >
-          Full screen
-        </button>
-      </div>
+      ) : (
+        <>
+          <div className="pdp-gallery__tools">
+            <button
+              type="button"
+              className={cn("pdp-gallery__tool", zoom && "is-on")}
+              aria-pressed={zoom}
+              onClick={() => setZoom((value) => !value)}
+            >
+              Zoom
+            </button>
+            <button
+              type="button"
+              className="pdp-gallery__tool"
+              onClick={() => {
+                setFullscreen(true);
+                setZoom(false);
+              }}
+            >
+              Full screen
+            </button>
+          </div>
 
-      <p className="pdp-gallery__count">
-        {slides.length ? `${safeIndex + 1} / ${slides.length}` : "1 / 1"} ·{" "}
-        {current?.label ?? "Product image"}
-      </p>
+          <p className="pdp-gallery__count">
+            {slides.length ? `${safeIndex + 1} / ${slides.length}` : "1 / 1"} ·{" "}
+            {current?.label ?? "Product image"}
+          </p>
+        </>
+      )}
     </div>
   );
 
@@ -176,41 +210,86 @@ export function ProductGallery({
       <div className="pdp__visual">
         {stage}
 
-        <button
-          type="button"
-          className={cn("pdp__wish", liked && "is-liked")}
-          aria-label={
-            liked ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`
-          }
-          aria-pressed={liked}
-          onClick={onToggleWish}
-        >
-          <IconHeart filled={liked} />
-        </button>
+        <div className="pdp-gallery__icons">
+          {isPage ? (
+            <button
+              type="button"
+              className="pdp__wish pdp__share"
+              aria-label={shared ? "Link copied" : `Share ${product.name}`}
+              onClick={share}
+            >
+              {shared ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <circle cx="6" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.7" />
+                  <circle cx="17.5" cy="5.5" r="2.6" stroke="currentColor" strokeWidth="1.7" />
+                  <circle cx="17.5" cy="18.5" r="2.6" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="M8.3 10.8l6.9-4M8.3 13.2l6.9 4" stroke="currentColor" strokeWidth="1.7" />
+                </svg>
+              )}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={cn("pdp__wish", liked && "is-liked")}
+            aria-label={
+              liked ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`
+            }
+            aria-pressed={liked}
+            onClick={onToggleWish}
+          >
+            <IconHeart filled={liked} />
+          </button>
+        </div>
       </div>
 
       {slides.length > 1 ? (
-        <div className="pdp-gallery__thumbs" role="tablist" aria-label="Product images">
-          {slides.map((slide, slideIndex) => {
-            const active = slideIndex === safeIndex;
-            return (
-              <button
-                key={`${slide.src}-${slideIndex}`}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={cn("pdp-gallery__thumb", active && "is-active")}
-                onClick={() => {
-                  setIndex(slideIndex);
-                  setZoom(false);
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={slide.src} alt="" />
-                <span className="sr-only">{slide.label}</span>
-              </button>
-            );
-          })}
+        <div className="pdp-gallery__rail">
+          {isPage ? (
+            <button
+              type="button"
+              className="pdp-gallery__rail-arrow"
+              aria-label="Previous image"
+              onClick={() => go(-1)}
+            >
+              ‹
+            </button>
+          ) : null}
+          <div className="pdp-gallery__thumbs" role="tablist" aria-label="Product images">
+            {slides.map((slide, slideIndex) => {
+              const active = slideIndex === safeIndex;
+              return (
+                <button
+                  key={`${slide.src}-${slideIndex}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={cn("pdp-gallery__thumb", active && "is-active")}
+                  onClick={() => {
+                    setIndex(slideIndex);
+                    setZoom(false);
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={slide.src} alt="" />
+                  <span className="sr-only">{slide.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          {isPage ? (
+            <button
+              type="button"
+              className="pdp-gallery__rail-arrow"
+              aria-label="Next image"
+              onClick={() => go(1)}
+            >
+              ›
+            </button>
+          ) : null}
         </div>
       ) : null}
 

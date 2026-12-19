@@ -50,6 +50,7 @@ export type Product = {
   tag?: string;
   price: number;
   compareAt?: number;
+  stock?: number;
   image?: string;
   gallery?: string[];
   summary: string;
