@@ -330,39 +330,7 @@ export function StoreBand() {
   );
 }
 
-export function FabricGuide() {
-  return (
-    <section className="section wrap">
-      <div className="section-head">
-        <p className="eyebrow">Cloth guide</p>
-        <h2>Six fabrics, in plain language</h2>
-        <p>
-          Each cloth has a starting product, a care note on the product page, and a place in the season. Tap a
-          colour study below, then open the matching bedsheet if you want to choose a size.
-        </p>
-      </div>
-      <div className="guide-grid">
-        {fabricOrder.map((id) => {
-          const look = heroLook(id);
-          return (
-            <article key={id} className="guide-card">
-              <ClothStudy color={look.color.hex} pattern={look.color.pattern} />
-              <h3>{fabricMeta[id].label}</h3>
-              <p>{fabricMeta[id].guide}</p>
-              <p className="meta">
-                Starts at {inr(look.product.price)} · {look.product.name}
-              </p>
-              <p className="meta">{fabricMeta[id].care}</p>
-              <Link className="text-link" href={`/product/${look.product.id}`}>
-                Open {look.product.name}
-              </Link>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
+
 
 export function VisitStrip({ showContactCta = true }: { showContactCta?: boolean } = {}) {
   return (

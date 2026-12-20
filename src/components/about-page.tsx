@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { PageBanner } from "@/backend/banners";
 import { Crumbs } from "@/components/blocks";
-import { FabricGuide, OrderFacts } from "@/components/home-sections";
+import { OrderFacts } from "@/components/home-sections";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { PRODUCT_LINES } from "@/lib/product-lines";
 import { site } from "@/lib/site";
@@ -308,7 +308,7 @@ export function AboutPage({ banner }: { banner: PageBanner }) {
       </Reveal>
 
       <OrderFacts />
-      <FabricGuide />
+      {/* <FabricGuide /> */}
     </article>
   );
 }

@@ -21,6 +21,58 @@ export async function listProducts() {
   return [...rows].sort(sortProducts);
 }
 
+type StockItem = { productId: string; qty: number };
+
+let stockMutationQueue: Promise<void> = Promise.resolve();
+
+async function changeProductStock(items: StockItem[], direction: 1 | -1) {
+  const operation = stockMutationQueue.then(async () => {
+    const quantities = new Map<string, number>();
+    for (const item of items) {
+      const id = item.productId.trim();
+      const qty = Math.floor(Number(item.qty));
+      if (!id || !Number.isFinite(qty) || qty < 1) {
+        throw new Error("Order contains an invalid product quantity.");
+      }
+      quantities.set(id, (quantities.get(id) ?? 0) + qty);
+    }
+
+    const rows = await readProducts();
+    const changes: Array<{ index: number; nextStock: number }> = [];
+    for (const [id, qty] of quantities) {
+      const index = rows.findIndex((row) => row.id === id || row.slug === id);
+      if (index < 0) throw new Error("An ordered product is no longer available.");
+      const currentStock = Math.max(0, Math.floor(Number(rows[index].stock) || 0));
+      if (direction < 0 && currentStock < qty) {
+        throw new Error(`${rows[index].name} has only ${currentStock} in stock.`);
+      }
+      changes.push({ index, nextStock: currentStock + direction * qty });
+    }
+
+    for (const change of changes) {
+      rows[change.index] = {
+        ...rows[change.index],
+        stock: change.nextStock,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+    await writeProducts(rows);
+  });
+  stockMutationQueue = operation.then(
+    () => undefined,
+    () => undefined,
+  );
+  await operation;
+}
+
+export function reserveProductStock(items: StockItem[]) {
+  return changeProductStock(items, -1);
+}
+
+export function restoreProductStock(items: StockItem[]) {
+  return changeProductStock(items, 1);
+}
+
 async function getPublishedCategoryIds() {
   const categories = await readCategories();
   const byId = new Map(categories.map((cat) => [cat.id, cat]));

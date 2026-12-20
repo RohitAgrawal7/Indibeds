@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
+import { revalidateTag } from "next/cache";
 import { isAdminAuthed } from "@/backend/auth";
 import { getOrder, updateOrderStatus } from "@/backend/orders";
+import { PRODUCTS_TAG } from "@/backend/tags";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -30,6 +32,7 @@ export async function PATCH(request: NextRequest, context: Ctx) {
 
   try {
     const order = await updateOrderStatus(id, status);
+    revalidateTag(PRODUCTS_TAG, { expire: 0 });
     return Response.json({ ok: true, order });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not update order.";

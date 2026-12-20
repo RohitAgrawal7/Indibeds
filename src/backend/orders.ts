@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { reserveProductStock, restoreProductStock } from "@/backend/products";
 import type { Draft } from "@/lib/types";
 
 export type OrderItemInput = {
@@ -144,6 +145,10 @@ export async function createOrder(input: CreateOrderInput): Promise<ShopOrder> {
   if (!input.items.length) throw new Error("Bag is empty.");
 
   const admin = createAdminClient();
+  const stockItems = input.items.map((item) => ({
+    productId: item.productId,
+    qty: item.qty,
+  }));
   const payload = {
     customer_id: input.customerId ?? null,
     status: "pending",
@@ -177,8 +182,18 @@ export async function createOrder(input: CreateOrderInput): Promise<ShopOrder> {
     })),
   };
 
+  await reserveProductStock(stockItems);
   const { data, error } = await admin.rpc("create_shop_order", { payload });
-  if (error) throw new Error(error.message);
+  if (error) {
+    try {
+      await restoreProductStock(stockItems);
+    } catch (restoreError) {
+      throw new Error(
+        `Order failed (${error.message}) and inventory rollback failed: ${restoreError instanceof Error ? restoreError.message : "unknown error"}`,
+      );
+    }
+    throw new Error(error.message);
+  }
 
   const body = data as { order?: OrderRow; items?: ItemRow[] };
   if (!body?.order) throw new Error("Could not create order.");
@@ -287,12 +302,36 @@ export async function getOrder(idOrCode: string): Promise<ShopOrder | null> {
 }
 
 export async function updateOrderStatus(id: string, status: string): Promise<ShopOrder> {
+  const existing = await getOrder(id);
+  const restoreItems = Boolean(
+    existing && status === "cancelled" && existing.status !== "cancelled",
+  );
+  const reserveItems = Boolean(
+    existing && existing.status === "cancelled" && status !== "cancelled",
+  );
+  const stockItems = (existing?.items ?? []).map((item) => ({
+    productId: item.productId,
+    qty: item.qty,
+  }));
+  if (restoreItems) await restoreProductStock(stockItems);
+  if (reserveItems) await reserveProductStock(stockItems);
+
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("update_order_status", {
     p_order_id: id,
     p_status: status,
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    try {
+      if (restoreItems) await reserveProductStock(stockItems);
+      if (reserveItems) await restoreProductStock(stockItems);
+    } catch (rollbackError) {
+      throw new Error(
+        `Order status update failed (${error.message}) and inventory rollback failed: ${rollbackError instanceof Error ? rollbackError.message : "unknown error"}`,
+      );
+    }
+    throw new Error(error.message);
+  }
   const order = data as OrderRow;
   return (await getOrder(order.id)) ?? mapOrder(order, []);
 }

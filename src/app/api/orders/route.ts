@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
+import { revalidateTag } from "next/cache";
 import { isAdminAuthed } from "@/backend/auth";
 import { createOrder, listOrders } from "@/backend/orders";
+import { PRODUCTS_TAG } from "@/backend/tags";
 import { getCustomer } from "@/lib/customer-session";
 import { draftDisplayName, emptyDraft, type Draft } from "@/lib/types";
 import { normalizePhone, validateDraft } from "@/lib/validators";
@@ -57,7 +59,7 @@ export async function POST(request: NextRequest) {
       productName: String(item.productName ?? "").trim() || "Item",
       sizeLabel: String(item.sizeLabel ?? "").trim(),
       colorName: String(item.colorName ?? "").trim(),
-      qty: Math.max(1, Number(item.qty) || 1),
+      qty: Math.max(1, Math.floor(Number(item.qty) || 1)),
       unitPrice: Math.max(0, Number(item.unitPrice) || 0),
       lineTotal: Math.max(0, Number(item.lineTotal) || 0),
       image: String(item.image ?? "").trim(),
@@ -80,6 +82,7 @@ export async function POST(request: NextRequest) {
       total: Math.max(0, Number(body?.total) || 0),
       items,
     });
+    revalidateTag(PRODUCTS_TAG, { expire: 0 });
     return Response.json({ ok: true, order }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not place order.";
