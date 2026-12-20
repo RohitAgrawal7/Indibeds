@@ -1,10 +1,15 @@
+import { connection } from "next/server";
 import { getPublishedCategoryTree } from "@/backend/categories";
-import { listShopProducts } from "@/backend/products";
+import { listLiveShopProducts } from "@/backend/products";
 
 export async function GET() {
+  await connection();
   const [products, categories] = await Promise.all([
-    listShopProducts(),
+    listLiveShopProducts(),
     getPublishedCategoryTree(),
   ]);
-  return Response.json({ products, categories });
+  return Response.json(
+    { products, categories },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

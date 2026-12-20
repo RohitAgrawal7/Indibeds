@@ -10,10 +10,10 @@ export function isFabric(value: string): value is FabricId {
 }
 
 export function toShopProduct(row: CatalogProduct): Product {
-  const gallery = (row.images?.length ? row.images : [row.image]).map((src) => src.trim()).filter(Boolean);
-  const colors = (row.colors?.length ? row.colors : [DEFAULT_COLOR]).map((color, index) =>
-    normalizeColor(color, index),
-  );
+  const gallery = (row.images?.length ? row.images : row.image ? [row.image] : [])
+    .map((src) => src.trim())
+    .filter(Boolean);
+  const colors = (row.colors ?? []).map((color, index) => normalizeColor(color, index));
   return {
     id: row.id,
     name: row.name,
@@ -30,7 +30,7 @@ export function toShopProduct(row: CatalogProduct): Product {
     includes: row.includes,
     features: row.features,
     colors,
-    sizes: row.sizes.length ? row.sizes : ["single", "double", "king"],
+    sizes: row.sizes,
     sizeDetail: row.sizeDetail || undefined,
     care: row.care || undefined,
   };
@@ -76,9 +76,8 @@ export function normalizeColor(value: unknown, index: number): Colorway {
 }
 
 export function normalizeSizes(value: unknown): SizeId[] {
-  if (!Array.isArray(value)) return ["single", "double", "king"];
-  const sizes = value.filter((item): item is SizeId => SIZES.includes(item as SizeId));
-  return sizes.length ? sizes : ["single", "double", "king"];
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is SizeId => SIZES.includes(item as SizeId));
 }
 
 export { DEFAULT_COLOR, FABRICS, SIZES };

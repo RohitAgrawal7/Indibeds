@@ -83,7 +83,7 @@ export function ProductGallery({
     setOrigin(`${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`);
   }
 
-  const imageSrc = current?.src ?? product.image ?? "/collections/bedsheets.jpg";
+  const imageSrc = current?.src ?? product.image ?? "";
 
   async function share() {
     const url = window.location.href;
@@ -114,6 +114,7 @@ export function ProductGallery({
           animate={{ opacity: 1, transition: easeQuick }}
           exit={reduce ? undefined : { opacity: 0.2 }}
         >
+          {imageSrc ? (
           <Image
             src={imageSrc}
             alt={`${product.name} — ${current?.label ?? "view"}`}
@@ -129,6 +130,7 @@ export function ProductGallery({
             style={zoom ? { transformOrigin: origin, transform: "scale(1.85)" } : undefined}
             priority={layout === "page" && safeIndex === 0}
           />
+          ) : null}
           <span
             className="pdp-gallery__tint"
             style={{

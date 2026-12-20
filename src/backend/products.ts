@@ -114,12 +114,26 @@ export async function getShopProduct(id: string) {
   "use cache";
   cacheTag(PRODUCTS_TAG);
   cacheTag(CATEGORIES_TAG);
+  return getLiveShopProduct(id);
+}
+
+export async function getLiveShopProduct(id: string) {
   const [row, activeCategories] = await Promise.all([
     getStoredProduct(id),
     getPublishedCategoryIds(),
   ]);
   if (!row || !row.published || !activeCategories.has(row.categoryId)) return null;
   return toShopProduct(row);
+}
+
+export async function listLiveShopProducts(): Promise<Product[]> {
+  const [rows, activeCategories] = await Promise.all([
+    listProducts(),
+    getPublishedCategoryIds(),
+  ]);
+  return rows
+    .filter((row) => row.published && activeCategories.has(row.categoryId))
+    .map(toShopProduct);
 }
 
 export async function shopProductsFor(view: string) {

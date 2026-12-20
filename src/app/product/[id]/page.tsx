@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
-import { getShopProduct, listShopProducts, relatedShopProducts } from "@/backend/products";
-import { listProductReviews } from "@/backend/reviews";
-import { Crumbs } from "@/components/blocks";
-import { ProductDetails } from "@/components/product-details";
-import { ProductPicker } from "@/components/product-picker";
-import { categoryInfo } from "@/lib/catalog";
+import { getShopProduct, listShopProducts } from "@/backend/products";
+import { ProductDetailScreen } from "@/components/product-detail-screen";
 
 export async function generateStaticParams() {
   const list = await listShopProducts();
@@ -30,37 +25,12 @@ export async function generateMetadata({
 export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense fallback={<div className="wrap section">Opening this cloth…</div>}>
-      <ProductDetail params={params} />
+      <ProductDetailLoader params={params} />
     </Suspense>
   );
 }
 
-async function ProductDetail({ params }: { params: Promise<{ id: string }> }) {
+async function ProductDetailLoader({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = await getShopProduct(id);
-  if (!product) notFound();
-  const category = categoryInfo(product.category);
-  const [related, reviews] = await Promise.all([
-    relatedShopProducts(product),
-    listProductReviews(product.id),
-  ]);
-
-  return (
-    <article className="page-stack pdp-page">
-      <Crumbs items={[{ href: category.href, label: category.label }, { label: product.name }]} />
-      <div className="wrap section pdp-page__stage">
-        <ProductPicker
-          product={product}
-          layout="page"
-          rating={{ average: reviews.summary.average, count: reviews.summary.count }}
-        />
-      </div>
-      <ProductDetails
-        product={product}
-        categoryLabel={category.label}
-        related={related}
-        reviews={reviews}
-      />
-    </article>
-  );
+  return <ProductDetailScreen productId={id} />;
 }

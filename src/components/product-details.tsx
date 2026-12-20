@@ -4,9 +4,8 @@ import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ProductCard } from "@/components/product-card";
-import { fabricMeta, productSizes, sizeMeta } from "@/lib/catalog";
-import { inr, sizedPrice } from "@/lib/pricing";
-import { site } from "@/lib/site";
+import { productSizes, sizeMeta } from "@/lib/catalog";
+import { inr } from "@/lib/pricing";
 import { cn } from "@/lib/cn";
 import type { PublicReview, ReviewSummary } from "@/backend/reviews";
 import type { Product } from "@/lib/types";
@@ -73,13 +72,24 @@ function Stars({ value, size = 16 }: { value: number; size?: number }) {
   );
 }
 
-function Highlights({ product }: { product: Product }) {
+function Highlights({
+  product,
+  shipping,
+}: {
+  product: Product;
+  shipping?: { fee: number; freeAt: number };
+}) {
   const items = [
-    { title: fabricMeta[product.fabric].label, line: fabricMeta[product.fabric].line },
-    { title: `Free shipping over ${inr(site.freeShippingAt)}`, line: `${inr(site.shippingFee)} below that line` },
-    { title: "Cash on delivery", line: "Or pay online with UPI, card, netbanking" },
-    { title: "Made in India", line: "From the Chhatrapati Sambhajinagar studio" },
-  ];
+    { title: product.fabricLabel || product.fabric, line: product.includes },
+    shipping
+      ? {
+          title: `Free shipping over ${inr(shipping.freeAt)}`,
+          line: `${inr(shipping.fee)} below that line`,
+        }
+      : null,
+    product.features[0] ? { title: product.features[0], line: product.summary } : null,
+    product.tag ? { title: product.tag, line: product.name } : null,
+  ].filter((item): item is { title: string; line: string } => Boolean(item?.title));
   return (
     <Reveal className="pd-highlights">
       {items.map((item, index) => (
@@ -102,13 +112,22 @@ function Highlights({ product }: { product: Product }) {
   );
 }
 
-function DetailTabs({ product, categoryLabel }: { product: Product; categoryLabel: string }) {
+function DetailTabs({
+  product,
+  categoryLabel,
+  shipping,
+  sizes: sizeRows,
+}: {
+  product: Product;
+  categoryLabel: string;
+  shipping?: { fee: number; freeAt: number };
+  sizes?: { id: string; label: string; detail: string; price: number; compareAt: number | null }[];
+}) {
   const [tab, setTab] = useState<Tab>("description");
   const sizes = productSizes(product);
-  const fabric = fabricMeta[product.fabric];
 
   const specs: [string, string][] = [
-    ["Fabric", `${fabric.label} — ${fabric.line}`],
+    ["Fabric", product.fabricLabel || product.fabric],
     ["Set contents", product.includes],
     ["Sizes", sizes.map((s) => sizeMeta[s].label).join(", ")],
     ["Colours", product.colors.map((c) => c.name).join(", ")],
@@ -151,10 +170,11 @@ function DetailTabs({ product, categoryLabel }: { product: Product; categoryLabe
                 {product.description && product.description.trim() !== product.summary.trim() ? (
                   <p>{product.description}</p>
                 ) : null}
-                <p>{fabric.guide}</p>
-                <p className="pd-copy__includes">
-                  <strong>In the box:</strong> {product.includes}.
-                </p>
+                {product.includes ? (
+                  <p className="pd-copy__includes">
+                    <strong>In the box:</strong> {product.includes}.
+                  </p>
+                ) : null}
               </div>
             ) : null}
 
@@ -187,15 +207,7 @@ function DetailTabs({ product, categoryLabel }: { product: Product; categoryLabe
 
             {tab === "care" ? (
               <div className="pd-copy">
-                <p className="pd-copy__lead">{product.care ?? fabric.care}</p>
-                <ul className="pd-features__list">
-                  <li>Wash before first use to settle the dye and soften the cloth.</li>
-                  <li>Wash dark and light colours separately.</li>
-                  <li>Dry in the shade to keep colours clear for longer.</li>
-                </ul>
-                <p>
-                  Full washing notes for every fabric are on the <Link href="/care">care page</Link>.
-                </p>
+                <p className="pd-copy__lead">{product.care || ""}</p>
               </div>
             ) : null}
 
@@ -210,22 +222,28 @@ function DetailTabs({ product, categoryLabel }: { product: Product; categoryLabe
                     </tr>
                   </thead>
                   <tbody>
-                    {sizes.map((s) => (
-                      <tr key={s}>
-                        <td>{sizeMeta[s].label}</td>
-                        <td>{sizeMeta[s].detail}</td>
-                        <td>{inr(sizedPrice(product.price, s))}</td>
+                    {(sizeRows?.length ? sizeRows : sizes.map((s) => ({
+                      id: s,
+                      label: sizeMeta[s].label,
+                      detail: product.sizeDetail || "",
+                      price: product.price,
+                      compareAt: product.compareAt ?? null,
+                    }))).map((row) => (
+                      <tr key={row.id}>
+                        <td>{row.label}</td>
+                        <td>{row.detail}</td>
+                        <td>{inr(row.price)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {product.sizeDetail ? <p>{product.sizeDetail}</p> : null}
-                <p>
-                  Shipping is {inr(site.shippingFee)} below {inr(site.freeShippingAt)} and free above it.
-                  Cash on delivery is available at checkout. Measurements for every size are on the{" "}
-                  <Link href="/size-guide">size guide</Link>, and delivery details are on{" "}
-                  <Link href="/shipping">shipping &amp; returns</Link>.
-                </p>
+                {shipping ? (
+                  <p>
+                    Shipping is {inr(shipping.fee)} below {inr(shipping.freeAt)} and free above it.
+                    Cash on delivery is available at checkout.
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </motion.div>
@@ -498,55 +516,47 @@ function Reviews({
   );
 }
 
-function Faqs({ product }: { product: Product }) {
+function Faqs({
+  product,
+  shipping,
+}: {
+  product: Product;
+  shipping?: { fee: number; freeAt: number };
+}) {
   const [open, setOpen] = useState<number | null>(0);
   const sizes = productSizes(product);
-  const fabric = fabricMeta[product.fabric];
 
   const items: { q: string; a: React.ReactNode }[] = [
     {
       q: "What exactly is in the box?",
-      a: <p>{product.name} includes {product.includes}. Anything not listed here is not part of the set.</p>,
+      a: <p>{product.includes}</p>,
     },
     {
       q: "Which size should I choose?",
       a: (
         <p>
-          {sizes.length > 1
-            ? `Available in ${sizes.map((s) => `${sizeMeta[s].label} (${sizeMeta[s].detail})`).join(", ")}. If you are between sizes, take the larger one.`
-            : `This piece comes in one house size: ${sizeMeta[sizes[0]].detail}.`}{" "}
-          See the <Link href="/size-guide">size guide</Link> for mattress measurements.
+          {product.sizeDetail ||
+            (sizes.length
+              ? `Available in ${sizes.map((s) => sizeMeta[s].label).join(", ")}.`
+              : "")}
         </p>
       ),
     },
     {
-      q: `How do I wash ${fabric.label.toLowerCase()}?`,
-      a: <p>{product.care ?? fabric.care}</p>,
+      q: `How do I wash ${product.name}?`,
+      a: <p>{product.care || ""}</p>,
     },
     {
       q: "Will the colour match the photo?",
-      a: (
-        <p>
-          We photograph in daylight, but screens differ. The colour name on the product ({product.colors.map((c) => c.name).join(", ")}) is
-          the best guide. For an exact match, message the studio on WhatsApp before ordering.
-        </p>
-      ),
+      a: <p>{product.colors.map((c) => c.name).join(", ")}</p>,
     },
     {
       q: "How much is shipping, and can I pay on delivery?",
       a: (
         <p>
-          Shipping is {inr(site.shippingFee)} below {inr(site.freeShippingAt)} of merchandise and free above it. Cash on
-          delivery and online payment (UPI, card, netbanking) are both available at checkout.
-        </p>
-      ),
-    },
-    {
-      q: "What if something is wrong with my order?",
-      a: (
-        <p>
-          Contact the studio with your order number and a photo. Delivery and return terms are on the{" "}
-          <Link href="/shipping">shipping &amp; returns</Link> page.
+          {shipping
+            ? `Shipping is ${inr(shipping.fee)} below ${inr(shipping.freeAt)} of merchandise and free above it.`
+            : ""}
         </p>
       ),
     },
@@ -651,17 +661,22 @@ export function ProductDetails({
   categoryLabel,
   related,
   reviews,
+  shipping,
+  sizes,
 }: {
   product: Product;
   categoryLabel: string;
   related: Product[];
   reviews: { reviews: PublicReview[]; summary: ReviewSummary };
+  shipping?: { fee: number; freeAt: number };
+  sizes?: { id: string; label: string; detail: string; price: number; compareAt: number | null }[];
 }) {
   return (
     <div className="pd wrap">
-      <Highlights product={product} />
+      <Highlights product={product} shipping={shipping} />
+      <DetailTabs product={product} categoryLabel={categoryLabel} shipping={shipping} sizes={sizes} />
       <Reviews product={product} initial={reviews} />
-      <Faqs product={product} />
+      <Faqs product={product} shipping={shipping} />
       <Related products={related} title={`More from ${categoryLabel}`} />
     </div>
   );

@@ -22,14 +22,18 @@ export function ProductCard({ product }: { product: Product }) {
   const reduce = useReducedMotion();
   const color = product.colors[index] ?? product.colors[0];
   const sizes = productSizes(product);
-  const basis = sizes.includes("single") ? "Single size" : sizeMeta[sizes[0]].label;
+  const basis = sizes.includes("single")
+    ? "Single size"
+    : sizes[0]
+      ? sizeMeta[sizes[0]].label
+      : "";
   const was = wasPrice(product.price, product.compareAt);
   const off = offPercent(product.price, product.compareAt);
   const category = categoryInfo(product.category);
   const detailHref = `/product/${product.id}`;
   const scene = useMemo(() => sceneFor(product), [product]);
   const hoverScene = useMemo(() => hoverSceneFor(product, scene), [product, scene]);
-  const stockLeft = Math.max(0, Math.floor(product.stock ?? 10));
+  const stockLeft = Math.max(0, Math.floor(product.stock ?? 0));
   const outOfStock = stockLeft <= 0;
 
   return (

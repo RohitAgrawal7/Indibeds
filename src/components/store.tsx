@@ -216,8 +216,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addWithIntent = useCallback(
     (productIdValue: string, size: SizeId, colorId: string, qty: number, intent: AddIntent) => {
       const product = getProduct(productIdValue, catalog);
-      const safeColorId = colorId || product?.colors[0]?.id || "ivory";
-      const safeSize = size || product?.sizes?.[0] || "single";
+      const safeColorId = colorId || product?.colors[0]?.id || "";
+      const safeSize = size || product?.sizes?.[0] || size;
       writeLines(
         mergeCartLine(readLines(), {
           productId: productIdValue,

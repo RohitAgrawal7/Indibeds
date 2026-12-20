@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { categoryInfo, fabricMeta, productSizes, sizeMeta } from "@/lib/catalog";
+import { productSizes, sizeMeta } from "@/lib/catalog";
 import { sceneFor } from "@/lib/product-scenes";
 import { ProductGallery } from "@/components/product-gallery";
 import { inr, offPercent, savedAmount, sizedPrice, wasPrice } from "@/lib/pricing";
@@ -14,13 +14,6 @@ import type { AddIntent, Product, SizeId } from "@/lib/types";
 
 type PickerLayout = "modal" | "page";
 
-const FALLBACK_COLOR = {
-  id: "ivory",
-  name: "Ivory",
-  hex: "#e7dcc8",
-  pattern: "weave" as const,
-};
-
 export function ProductPicker({
   product,
   layout,
@@ -31,15 +24,15 @@ export function ProductPicker({
   rating?: { average: number; count: number };
 }) {
   const sizes = productSizes(product);
-  const colors = product.colors.length ? product.colors : [FALLBACK_COLOR];
-  const [size, setSize] = useState<SizeId>(sizes[0]);
+  const colors = product.colors;
+  const [size, setSize] = useState<SizeId>(sizes[0] ?? "single");
   const [colorIndex, setColorIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const { addWithIntent, setProductId, setCartOpen, count } = useStore();
   const { has, toggle } = useWishlist();
   const liked = has(product.id);
-  const stockLeft = Math.max(0, Math.floor(product.stock ?? 10));
+  const stockLeft = Math.max(0, Math.floor(product.stock ?? 0));
   const outOfStock = stockLeft <= 0;
   const maxQty = Math.max(1, Math.min(8, stockLeft || 1));
   const stockLine = outOfStock ? null : (
@@ -51,7 +44,7 @@ export function ProductPicker({
     </p>
   );
 
-  const color = colors[Math.min(colorIndex, colors.length - 1)] ?? FALLBACK_COLOR;
+  const color = colors[Math.min(colorIndex, Math.max(0, colors.length - 1))];
 
   const pricing = useMemo(() => {
     const unit = sizedPrice(product.price, size);
@@ -67,8 +60,8 @@ export function ProductPicker({
   }, [product.compareAt, product.price, qty, size]);
 
   function choose(intent: AddIntent) {
-    if (outOfStock || !color?.id) return;
-    addWithIntent(product.id, size, color.id, qty, intent);
+    if (outOfStock || (colors.length > 0 && !color?.id)) return;
+    addWithIntent(product.id, size, color?.id ?? "", qty, intent);
     if (intent === "bag") {
       setJustAdded(true);
       window.setTimeout(() => setJustAdded(false), 2200);
@@ -76,7 +69,7 @@ export function ProductPicker({
   }
 
   const isPage = layout === "page";
-  const fabric = fabricMeta[product.fabric];
+  const fabricLabel = product.fabricLabel || product.fabric;
 
   const actions = outOfStock ? (
     <button type="button" className="btn btn-line" disabled aria-disabled="true">
@@ -116,8 +109,11 @@ export function ProductPicker({
   );
 
   if (isPage) {
-    const highlights = [fabric.label, product.includes, ...product.features.slice(0, 1)].filter(Boolean);
-    const category = categoryInfo(product.category);
+    const highlights = [fabricLabel, product.includes, ...product.features.slice(0, 1)].filter(Boolean);
+    const category = {
+      label: product.categoryLabel || product.category,
+      href: product.categoryHref || `/${product.category}`,
+    };
     const optionImage = sceneFor(product);
     const hasDescription =
       Boolean(product.description) && product.description.trim() !== product.summary.trim();
@@ -126,7 +122,7 @@ export function ProductPicker({
       <div className="pdp pdp--page pdp--cart pdp--shop">
         <ProductGallery
           product={product}
-          color={color}
+          color={color ?? { id: "", name: "", hex: "transparent", pattern: "weave" }}
           layout={layout}
           liked={liked}
           onToggleWish={() => toggle(product.id)}
@@ -189,7 +185,7 @@ export function ProductPicker({
               </div>
               <p className="pdp__option-note">
                 <strong>Note:</strong> Colour may vary slightly from the images shown. Selected:{" "}
-                {color.name}.
+                {color?.name}.
               </p>
             </fieldset>
           ) : null}
@@ -211,10 +207,10 @@ export function ProductPicker({
                   </button>
                 ))}
               </div>
-              <p className="pdp__option-note">{sizeMeta[size].detail}</p>
+              <p className="pdp__option-note">{product.sizeDetail || sizeMeta[size].label}</p>
             </fieldset>
           ) : (
-            <p className="size-note">{product.sizeDetail ?? sizeMeta[size].detail}</p>
+            <p className="size-note">{product.sizeDetail || sizeMeta[size]?.label}</p>
           )}
 
           <div className="pdp__price-block">
@@ -265,10 +261,11 @@ export function ProductPicker({
               <div className="pdp__fold-body">
                 <p className="pdp__fold-lead">{product.summary}</p>
                 {hasDescription ? <p>{product.description}</p> : null}
-                <p>{fabric.guide}</p>
-                <p>
-                  <strong>In the box:</strong> {product.includes}.
-                </p>
+                {product.includes ? (
+                  <p>
+                    <strong>In the box:</strong> {product.includes}.
+                  </p>
+                ) : null}
               </div>
             </details>
 
@@ -285,9 +282,7 @@ export function ProductPicker({
                 <dl className="pdp__specs">
                   <div>
                     <dt>Fabric</dt>
-                    <dd>
-                      {fabric.label} — {fabric.line}
-                    </dd>
+                    <dd>{fabricLabel}</dd>
                   </div>
                   <div>
                     <dt>Colours</dt>
@@ -304,15 +299,7 @@ export function ProductPicker({
             <details className="pdp__fold">
               <summary>Care and clean</summary>
               <div className="pdp__fold-body">
-                <p>{product.care ?? fabric.care}</p>
-                <ul className="pdp__feature-points">
-                  <li>Wash before first use to settle the dye and soften the cloth.</li>
-                  <li>Wash dark and light colours separately.</li>
-                  <li>Dry in the shade to keep colours clear for longer.</li>
-                </ul>
-                <p>
-                  Full notes for every fabric are on the <Link href="/care">care page</Link>.
-                </p>
+                {product.care ? <p>{product.care}</p> : null}
               </div>
             </details>
 
@@ -322,7 +309,8 @@ export function ProductPicker({
                 <ul className="pdp__feature-points">
                   {sizes.map((s) => (
                     <li key={s}>
-                      {sizeMeta[s].label}: {sizeMeta[s].detail} · {inr(sizedPrice(product.price, s))}
+                      {sizeMeta[s].label}
+                      {product.sizeDetail ? `: ${product.sizeDetail}` : ""} · {inr(sizedPrice(product.price, s))}
                     </li>
                   ))}
                 </ul>
@@ -341,7 +329,7 @@ export function ProductPicker({
           <div className="pdp-sticky__price">
             <strong>{inr(pricing.line)}</strong>
             <span>
-              {sizeMeta[size].label} · {color.name} · Qty {qty}
+              {sizeMeta[size]?.label} · {color?.name ?? "Colour"} · Qty {qty}
             </span>
           </div>
           <div className="pdp-sticky__actions">
@@ -371,14 +359,14 @@ export function ProductPicker({
     <div className="pdp">
       <ProductGallery
         product={product}
-        color={color}
+        color={color ?? { id: "", name: "", hex: "transparent", pattern: "weave" }}
         layout={layout}
         liked={liked}
         onToggleWish={() => toggle(product.id)}
       />
 
       <div className="pdp__copy">
-        <p className="pdp__fabric">{fabricMeta[product.fabric].label}</p>
+        <p className="pdp__fabric">{fabricLabel}</p>
         <h1 id={layout === "modal" ? "product-title" : undefined} className="pdp__title">
           {product.name}
         </h1>
@@ -420,7 +408,7 @@ export function ProductPicker({
           <p className="save-line pdp__save">You save {inr(pricing.save)} on this selection.</p>
           <p className="live-pick pdp__live" aria-live="polite">
             {sizeMeta[size].label}
-            {sizes.length > 1 ? ` · ${sizeMeta[size].detail}` : ""} · {color.name} · Qty {qty}
+            {sizes.length > 1 && product.sizeDetail ? ` · ${product.sizeDetail}` : ""} · {color?.name ?? ""} · Qty {qty}
           </p>
         </div>
 
@@ -443,7 +431,7 @@ export function ProductPicker({
             </div>
           </fieldset>
         ) : (
-          <p className="size-note">{product.sizeDetail ?? sizeMeta[size].detail}</p>
+          <p className="size-note">{product.sizeDetail || sizeMeta[size]?.label}</p>
         )}
 
         <fieldset className="choice-set pdp__colours">
@@ -462,7 +450,7 @@ export function ProductPicker({
             ))}
           </div>
           <p className="meta pdp__colour-note">
-            {color.name}. Colour does not change the price.
+            {color?.name}. Colour does not change the price.
           </p>
         </fieldset>
 

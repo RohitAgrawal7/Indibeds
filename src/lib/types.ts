@@ -61,6 +61,9 @@ export type Product = {
   sizes?: SizeId[];
   sizeDetail?: string;
   care?: string;
+  fabricLabel?: string;
+  categoryLabel?: string;
+  categoryHref?: string;
 };
 
 export type CartLine = {

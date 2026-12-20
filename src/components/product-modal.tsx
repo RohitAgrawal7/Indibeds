@@ -1,19 +1,38 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useShopProduct } from "@/components/catalog-provider";
 import { ProductPicker } from "@/components/product-picker";
 import { IconClose } from "@/components/icons";
 import { useStore } from "@/components/store";
 import { modalRise, scrimFade } from "@/lib/motion";
+import type { Product } from "@/lib/types";
 
 export function ProductModal() {
   const { productId, setProductId } = useStore();
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const product = useShopProduct(productId);
+  const [product, setProduct] = useState<Product | null>(null);
   const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (!productId) {
+      setProduct(null);
+      return;
+    }
+    let alive = true;
+    fetch(`/api/products/${encodeURIComponent(productId)}`, { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { product?: Product } | null) => {
+        if (alive) setProduct(payload?.product ?? null);
+      })
+      .catch(() => {
+        if (alive) setProduct(null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [productId]);
 
   useEffect(() => {
     if (!product) return;

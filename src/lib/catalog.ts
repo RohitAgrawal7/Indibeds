@@ -939,7 +939,7 @@ export function getProduct(id: string, list: Product[] = products) {
 }
 
 export function productSizes(product: Product): SizeId[] {
-  return product.sizes ?? bed;
+  return product.sizes ?? [];
 }
 
 export function heroLook(fabric: FabricId, list: Product[] = products) {

@@ -1,10 +1,9 @@
 "use client";
 
-import { createContext, useContext } from "react";
-import { products as seedProducts } from "@/lib/catalog";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { Product } from "@/lib/types";
 
-const CatalogContext = createContext<Product[]>(seedProducts);
+const CatalogContext = createContext<Product[]>([]);
 
 export function CatalogProvider({
   products,
@@ -13,7 +12,26 @@ export function CatalogProvider({
   products: Product[];
   children: React.ReactNode;
 }) {
-  return <CatalogContext.Provider value={products}>{children}</CatalogContext.Provider>;
+  const [catalog, setCatalog] = useState(products);
+
+  useEffect(() => {
+    setCatalog(products);
+  }, [products]);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/products", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { products?: Product[] } | null) => {
+        if (alive && Array.isArray(payload?.products)) setCatalog(payload.products);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return <CatalogContext.Provider value={catalog}>{children}</CatalogContext.Provider>;
 }
 
 export function useCatalog() {

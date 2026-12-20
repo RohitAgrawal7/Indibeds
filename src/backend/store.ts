@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { DEFAULT_COLOR, isFabric, normalizeColor, normalizeSizes } from "@/backend/map";
+import { isFabric, normalizeColor, normalizeSizes } from "@/backend/map";
 import { GROUP_CATEGORY_IDS, seedCategories, seedProducts } from "@/backend/seed";
 import { PRODUCT_LINES } from "@/lib/product-lines";
 import type { CatalogProduct, Category } from "@/backend/types";
@@ -42,45 +42,38 @@ function normalizeCategory(row: Partial<Category> & { id?: string; name?: string
 }
 
 function normalizeProduct(row: Record<string, unknown>): CatalogProduct {
-  const seed = seedProducts().find((item) => item.id === row.id);
-  const rawColors = Array.isArray(row.colors) ? row.colors : seed?.colors ?? [DEFAULT_COLOR];
-  const features = Array.isArray(row.features)
-    ? row.features.map(String)
-    : seed?.features ?? [];
-  const fabricValue = String(row.fabric ?? seed?.fabric ?? "cotton");
-  const images = (
-    Array.isArray(row.images)
-      ? row.images.map(String)
-      : [row.image, seed?.images?.[1], seed?.image]
-  )
+  const rawColors = Array.isArray(row.colors) ? row.colors : [];
+  const features = Array.isArray(row.features) ? row.features.map(String) : [];
+  const fabricValue = String(row.fabric ?? "");
+  const images = (Array.isArray(row.images) ? row.images.map(String) : [row.image])
     .map((src) => String(src ?? "").trim())
     .filter(Boolean);
   return {
-    id: String(row.id ?? seed?.id ?? "product"),
-    name: String(row.name ?? seed?.name ?? "Product"),
-    slug: String(row.slug ?? seed?.slug ?? row.id ?? "product"),
-    categoryId: String(row.categoryId ?? row.category ?? seed?.categoryId ?? "solid-bedsheets"),
+    id: String(row.id ?? ""),
+    name: String(row.name ?? ""),
+    slug: String(row.slug ?? row.id ?? ""),
+    categoryId: String(row.categoryId ?? row.category ?? ""),
     fabric: isFabric(fabricValue) ? fabricValue : "cotton",
-    tag: String(row.tag ?? seed?.tag ?? ""),
-    price: Number(row.price ?? seed?.price ?? 0),
-    compareAt: Number(row.compareAt ?? seed?.compareAt ?? 0),
+    tag: String(row.tag ?? ""),
+    price: Number(row.price ?? 0),
+    compareAt: Number(row.compareAt ?? 0),
     stock:
       row.stock !== undefined && row.stock !== null && Number.isFinite(Number(row.stock))
         ? Math.max(0, Math.floor(Number(row.stock)))
-        : 10,
-    image: images[0] || String(row.image ?? seed?.image ?? ""),
-    images: images.length ? [...new Set(images)] : seed?.images ?? [],
-    summary: String(row.summary ?? seed?.summary ?? ""),
-    description: String(row.description ?? seed?.description ?? ""),
-    includes: String(row.includes ?? seed?.includes ?? "1 flat bedsheet and 2 pillow covers"),
+        : 0,
+    image: images[0] || String(row.image ?? ""),
+    images: images.length ? [...new Set(images)] : [],
+    summary: String(row.summary ?? ""),
+    description: String(row.description ?? ""),
+    includes: String(row.includes ?? ""),
     features,
-    colors: rawColors.length ? rawColors.map(normalizeColor) : [DEFAULT_COLOR],
-    sizes: normalizeSizes(row.sizes ?? seed?.sizes),
-    sizeDetail: String(row.sizeDetail ?? seed?.sizeDetail ?? ""),
-    care: String(row.care ?? seed?.care ?? ""),
+    colors: rawColors.map(normalizeColor),
+    sizes: normalizeSizes(row.sizes),
+    sizeDetail: String(row.sizeDetail ?? ""),
+    care: String(row.care ?? ""),
     published: row.published !== false,
-    createdAt: String(row.createdAt ?? seed?.createdAt ?? "2026-01-01T00:00:00.000Z"),
-    updatedAt: String(row.updatedAt ?? seed?.updatedAt ?? "2026-01-01T00:00:00.000Z"),
+    createdAt: String(row.createdAt ?? ""),
+    updatedAt: String(row.updatedAt ?? ""),
   };
 }
 
