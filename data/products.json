@@ -986,7 +986,7 @@
     "care": "",
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-14T19:34:43.179Z"
+    "updatedAt": "2026-12-20T19:11:11.844Z"
   },
   {
     "id": "courtyard-dohar",
@@ -1123,7 +1123,8 @@
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277376853-jif0qj.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277376853-jif0qj.jpg",
-      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277380959-7nw1u3.jpg"
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797277380959-7nw1u3.jpg",
+      "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797792837425-fr7mzv.jpg"
     ],
     "summary": "The comforter that can stay on the bed for most of the year.",
     "description": "The comforter that can stay on the bed for most of the year.",
@@ -1169,7 +1170,7 @@
     "care": "",
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-14T19:43:01.840Z"
+    "updatedAt": "2026-12-20T18:54:02.558Z"
   },
   {
     "id": "hotel-weight",

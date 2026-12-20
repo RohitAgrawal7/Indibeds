@@ -14,6 +14,8 @@ export async function listCategories() {
 }
 
 export async function listPublishedMainCategories() {
+  "use cache";
+  cacheTag(CATEGORIES_TAG);
   const rows = await listCategories();
   return rows.filter((row) => row.parentId === null && row.published);
 }

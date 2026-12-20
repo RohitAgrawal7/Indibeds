@@ -59,6 +59,9 @@ export async function getStoredProduct(id: string) {
 }
 
 export async function getShopProduct(id: string) {
+  "use cache";
+  cacheTag(PRODUCTS_TAG);
+  cacheTag(CATEGORIES_TAG);
   const [row, activeCategories] = await Promise.all([
     getStoredProduct(id),
     getPublishedCategoryIds(),
