@@ -53,5 +53,38 @@
     "image": "/collections/studio.jpg",
     "imageAlt": "Indibeds studio and bedding craftsmanship",
     "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "account",
+    "label": "User profile",
+    "href": "/account",
+    "eyebrow": "Your account",
+    "title": "User profile",
+    "lede": "Keep your name, email, and mobile current so orders and wishlist stay with the right account.",
+    "image": "/collections/studio.jpg",
+    "imageAlt": "Indibeds studio for account and profile",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "orders",
+    "label": "Order history",
+    "href": "/account/orders",
+    "eyebrow": "Your orders",
+    "title": "Order history",
+    "lede": "Every paid and cash-on-delivery order stays here with items, delivery address, and totals.",
+    "image": "/collections/bedsheets.jpg",
+    "imageAlt": "Indibeds bedding for order history",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "key": "wishlist",
+    "label": "Wishlist",
+    "href": "/wishlist",
+    "eyebrow": "Saved pieces",
+    "title": "Wishlist",
+    "lede": "Keep the sheets, dohars, and covers you love here, then open a piece to choose size and colour.",
+    "image": "/collections/pillows.jpg",
+    "imageAlt": "Indibeds pillows and saved bedding",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
   }
 ]

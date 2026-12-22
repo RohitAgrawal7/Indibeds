@@ -10,10 +10,10 @@
     "eyebrow": "Calm grounds",
     "blurb": "Plain colours for everyday beds",
     "lede": "Solid cotton, satin, linen, microfiber, and flannel sets — one flat sheet and two pillow covers in quiet colourways.",
-    "sortOrder": 3,
+    "sortOrder": 2,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-13T19:44:22.570Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   },
   {
     "id": "ethnic-bedsheets",
@@ -29,7 +29,7 @@
     "sortOrder": 6,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-13T19:44:22.570Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   },
   {
     "id": "trendy-prints",
@@ -45,7 +45,7 @@
     "sortOrder": 8,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-13T19:44:22.570Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   },
   {
     "id": "single-dohars",
@@ -61,7 +61,7 @@
     "sortOrder": 1,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-14T19:46:42.375Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   },
   {
     "id": "double-dohars",
@@ -77,7 +77,7 @@
     "sortOrder": 5,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-13T19:44:22.570Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   },
   {
     "id": "bedspreads",
@@ -93,7 +93,7 @@
     "sortOrder": 7,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-19T21:02:41.653Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   },
   {
     "id": "pillows-cushions",
@@ -106,10 +106,10 @@
     "eyebrow": "Finish the bed",
     "blurb": "Pillow covers and soft finish",
     "lede": "Pillow cover pairs in cotton, satin, and print — the finishing pieces once the sheet is set, ready for the bed or a guest cushion.",
-    "sortOrder": 2,
+    "sortOrder": 3,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-13T19:44:22.570Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   },
   {
     "id": "cushion-covers",
@@ -125,7 +125,7 @@
     "sortOrder": 4,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-13T19:44:22.570Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   },
   {
     "id": "comforters",
@@ -141,6 +141,6 @@
     "sortOrder": 9,
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-13T19:44:22.570Z"
+    "updatedAt": "2026-12-22T04:48:57.258Z"
   }
 ]

@@ -237,7 +237,15 @@ export async function deleteBanner(id: string) {
 
 /* ---------- Page-specific hero banners ---------- */
 
-export type PageBannerKey = "wedding" | "store-1500" | "new-arrivals" | "fomo-sale" | "about";
+export type PageBannerKey =
+  | "wedding"
+  | "store-1500"
+  | "new-arrivals"
+  | "fomo-sale"
+  | "about"
+  | "account"
+  | "orders"
+  | "wishlist";
 
 export type PageBanner = {
   key: PageBannerKey;
@@ -318,6 +326,39 @@ function seedPageBanners(): PageBanner[] {
       imageAlt: "Indibeds studio and bedding craftsmanship",
       updatedAt: SEEDED_AT,
     },
+    {
+      key: "account",
+      label: "User profile",
+      href: "/account",
+      eyebrow: "Your account",
+      title: "User profile",
+      lede: "Keep your name, email, and mobile current so orders and wishlist stay with the right account.",
+      image: "/collections/studio.jpg",
+      imageAlt: "Indibeds studio for account and profile",
+      updatedAt: SEEDED_AT,
+    },
+    {
+      key: "orders",
+      label: "Order history",
+      href: "/account/orders",
+      eyebrow: "Your orders",
+      title: "Order history",
+      lede: "Every paid and cash-on-delivery order stays here with items, delivery address, and totals.",
+      image: "/collections/bedsheets.jpg",
+      imageAlt: "Indibeds bedding for order history",
+      updatedAt: SEEDED_AT,
+    },
+    {
+      key: "wishlist",
+      label: "Wishlist",
+      href: "/wishlist",
+      eyebrow: "Saved pieces",
+      title: "Wishlist",
+      lede: "Keep the sheets, dohars, and covers you love here, then open a piece to choose size and colour.",
+      image: "/collections/pillows.jpg",
+      imageAlt: "Indibeds pillows and saved bedding",
+      updatedAt: SEEDED_AT,
+    },
   ];
 }
 
@@ -353,7 +394,7 @@ export async function getPageBanner(key: PageBannerKey): Promise<PageBanner> {
   "use cache";
   cacheTag(BANNERS_TAG);
   const rows = await readPageBanners();
-  return rows.find((row) => row.key === key) ?? seedPageBanners()[0];
+  return rows.find((row) => row.key === key) ?? seedPageBanners().find((row) => row.key === key) ?? seedPageBanners()[0];
 }
 
 export async function updatePageBanner(key: PageBannerKey, input: PageBannerInput) {

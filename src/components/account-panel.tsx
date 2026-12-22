@@ -89,12 +89,38 @@ export function AccountPanel({ user }: { user: AccountUser }) {
     router.refresh();
   }
 
+  const joined = user.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+
   return (
-    <section className="auth-card">
-      <p className="eyebrow">Account</p>
-      <h1>{name || "Your account"}</h1>
-      {userCode ? <p className="eyebrow">User ID {userCode}</p> : null}
-      <p className="lede">Edit your details, change password, or delete the account.</p>
+    <section className="account-shell wrap">
+      <aside className="account-identity">
+        <span className="account-identity__avatar" aria-hidden>
+          {(name || "I").charAt(0).toUpperCase()}
+        </span>
+        <p className="eyebrow">Signed in</p>
+        <h2>{name || "Your account"}</h2>
+        {userCode ? <p className="account-identity__id">User ID {userCode}</p> : null}
+        <p className="account-identity__mail">{email}</p>
+        <p className="account-identity__meta">
+          {mobile ? `Mobile ${mobile}` : "Add a mobile number for order updates"}
+        </p>
+        {joined ? <p className="account-identity__meta">Member since {joined}</p> : null}
+        <div className="account-identity__links">
+          <Link href="/account/orders">Order history</Link>
+          <Link href="/wishlist">Wishlist</Link>
+        </div>
+      </aside>
+
+      <div className="account-form-card">
+        <p className="eyebrow">Profile details</p>
+        <h2>Edit your account</h2>
+        <p className="lede">Update name, email, mobile number, or password. Leave password blank to keep the current one.</p>
 
       {error ? (
         <p className="field-error" role="alert">
@@ -126,14 +152,15 @@ export function AccountPanel({ user }: { user: AccountUser }) {
           />
         </label>
         <label className="field">
-          Mobile
+          Mobile number
           <input
             type="tel"
             name="mobile"
             autoComplete="tel"
+            inputMode="numeric"
             value={mobile}
             onChange={(event) => setMobile(event.target.value)}
-            placeholder="Optional"
+            placeholder="10-digit Indian mobile"
           />
         </label>
         <label className="field">
@@ -172,6 +199,7 @@ export function AccountPanel({ user }: { user: AccountUser }) {
         >
           Delete account
         </button>
+      </div>
       </div>
     </section>
   );

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { getPageBanner } from "@/backend/banners";
 import { getProfile } from "@/backend/profile";
-import { Crumbs } from "@/components/blocks";
+import { AccountHero } from "@/components/account-hero";
 import { AccountPanel } from "@/components/account-panel";
-import { clearCustomerSession, getCustomer } from "@/lib/customer-session";
+import { getCustomer } from "@/lib/customer-session";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -31,13 +32,14 @@ async function AccountScreen() {
   }
 
   if (!profile) {
-    await clearCustomerSession();
     redirect("/login");
   }
 
+  const banner = await getPageBanner("account");
+
   return (
-    <article className="page-stack">
-      <Crumbs items={[{ label: "Account" }]} />
+    <article className="page-stack account-page">
+      <AccountHero banner={banner} current="account" />
       <AccountPanel
         user={{
           id: profile.id,

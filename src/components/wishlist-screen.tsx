@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Crumbs } from "@/components/blocks";
 import { IconHeart } from "@/components/icons";
 import { useCatalog } from "@/components/catalog-provider";
 import { useStore } from "@/components/store";
@@ -60,22 +59,21 @@ export function WishlistScreen() {
   }
 
   return (
-    <div className="page-stack wish-page">
-      <Crumbs items={[{ label: "Wishlist" }]} />
-
-      <header className="wish-hero wrap">
-        <p className="eyebrow">Saved pieces</p>
-        <h1>Wishlist</h1>
-        <p className="wish-hero__lede">
+    <div className="wrap account-page__body wish-body">
+      <div className="order-history__bar">
+        <p className="order-history__hello">
           {products.length === 0
-            ? "Tap the heart on any product to keep it here. Open a saved piece later to choose size and colour."
+            ? "Tap the heart on any product to keep it here."
             : `${products.length} ${products.length === 1 ? "piece" : "pieces"} saved. Check cloth, size, and stock, then add to bag when you are ready.`}
         </p>
-      </header>
+        <p className="order-history__count">
+          {products.length} {products.length === 1 ? "piece" : "pieces"}
+        </p>
+      </div>
 
       {products.length === 0 ? (
         <Reveal>
-          <section className="wish-empty wrap" aria-labelledby="wish-empty-title">
+          <section className="wish-empty" aria-labelledby="wish-empty-title">
             <span className="wish-empty__icon" aria-hidden>
               <IconHeart />
             </span>
@@ -103,7 +101,7 @@ export function WishlistScreen() {
           </section>
         </Reveal>
       ) : (
-        <div className="wish-layout wrap">
+        <div className="wish-layout">
           <Stagger className="wish-list" premium>
             {products.map((product) => (
               <StaggerItem key={product.id} premium>

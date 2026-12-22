@@ -104,7 +104,12 @@ export function OrderHistory() {
 
   return (
     <div className="order-history">
-      {name ? <p className="order-history__hello">Orders for {name}</p> : null}
+      <div className="order-history__bar">
+        {name ? <p className="order-history__hello">Orders for {name}</p> : <p className="order-history__hello">Your saved orders</p>}
+        <p className="order-history__count">
+          {orders.length} {orders.length === 1 ? "order" : "orders"}
+        </p>
+      </div>
 
       {orders.length === 0 ? (
         <div className="order-history__empty">

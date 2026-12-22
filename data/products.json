@@ -197,7 +197,7 @@
     "tag": "",
     "price": 999,
     "compareAt": 1400,
-    "stock": 10,
+    "stock": 8,
     "image": "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276818129-ucg1w1.jpg",
     "images": [
       "https://yaocqcmbfcgakqafxrub.supabase.co/storage/v1/object/public/catalog/products/1797276818129-ucg1w1.jpg",
@@ -248,7 +248,7 @@
     "care": "",
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-14T19:34:18.281Z"
+    "updatedAt": "2026-12-22T04:43:28.288Z"
   },
   {
     "id": "winter-flannel",
@@ -986,7 +986,7 @@
     "care": "",
     "published": true,
     "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-12-20T19:11:11.844Z"
+    "updatedAt": "2026-12-22T04:47:58.146Z"
   },
   {
     "id": "courtyard-dohar",

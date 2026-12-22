@@ -27,7 +27,7 @@ async function LoginScreen({
   searchParams: Promise<{ next?: string }>;
 }) {
   const next = (await searchParams).next;
-  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
+  const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
   if (await getCustomer()) redirect(safeNext);
 
   return <UserAuthForm mode="login" nextPath={safeNext} />;

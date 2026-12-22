@@ -75,6 +75,7 @@ function FloatField({
   minLength,
   name,
   trailing,
+  inputMode,
 }: {
   label: string;
   type?: string;
@@ -84,6 +85,7 @@ function FloatField({
   minLength?: number;
   name: string;
   trailing?: React.ReactNode;
+  inputMode?: "numeric" | "tel" | "email" | "text";
 }) {
   return (
     <motion.label className={cn("signin-field", value && "has-value")} variants={fieldItem}>
@@ -94,6 +96,7 @@ function FloatField({
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
         minLength={minLength}
+        inputMode={inputMode}
         placeholder=" "
         required
       />
@@ -103,12 +106,19 @@ function FloatField({
   );
 }
 
-export function UserAuthForm({ mode, nextPath = "/account" }: { mode: Mode; nextPath?: string }) {
+export function UserAuthForm({
+  mode,
+  nextPath,
+}: {
+  mode: Mode;
+  nextPath?: string;
+}) {
   const router = useRouter();
   const reduce = useReducedMotion();
   const [activeMode, setActiveMode] = useState<Mode>(mode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -157,7 +167,7 @@ export function UserAuthForm({ mode, nextPath = "/account" }: { mode: Mode; next
 
     setBusy(true);
     const path = isRegister ? "/api/auth/register" : "/api/auth/login";
-    const body = isRegister ? { name, email, password } : { email, password };
+    const body = isRegister ? { name, email, mobile, password } : { email, password };
 
     try {
       const response = await fetch(path, {
@@ -180,7 +190,10 @@ export function UserAuthForm({ mode, nextPath = "/account" }: { mode: Mode; next
         return;
       }
 
-      router.replace(nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/account");
+      const fallback = isRegister ? "/account" : "/";
+      const destination =
+        nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : fallback;
+      router.replace(destination);
       router.refresh();
     } catch {
       fail("Network error. Check your connection and try again.");
@@ -306,6 +319,17 @@ export function UserAuthForm({ mode, nextPath = "/account" }: { mode: Mode; next
               <FloatField label="Full name" name="name" autoComplete="name" value={name} onChange={setName} />
             ) : null}
             <FloatField label="Email address" name="email" type="email" autoComplete="email" value={email} onChange={setEmail} />
+            {isRegister ? (
+              <FloatField
+                label="Mobile number"
+                name="mobile"
+                type="tel"
+                autoComplete="tel"
+                inputMode="numeric"
+                value={mobile}
+                onChange={setMobile}
+              />
+            ) : null}
             <FloatField
               label="Password"
               name="password"

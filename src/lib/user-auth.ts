@@ -8,20 +8,27 @@ export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
+export function normalizeMobile(value: string) {
+  return value.replace(/\s+/g, "").replace(/^\+91/, "").replace(/\D/g, "").slice(-10);
+}
+
 export function validateRegisterInput(input: {
   name?: string;
   email?: string;
   password?: string;
+  mobile?: string;
 }) {
   const name = input.name?.trim() ?? "";
   const email = normalizeEmail(input.email ?? "");
   const password = input.password ?? "";
+  const mobile = normalizeMobile(input.mobile ?? "");
 
   if (name.length < 2) return { error: "Enter your name." };
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email." };
+  if (!/^[6-9]\d{9}$/.test(mobile)) return { error: "Enter a 10-digit Indian mobile number." };
   if (password.length < 8) return { error: "Password must be at least 8 characters." };
   if (password.length > 72) return { error: "Password is too long." };
-  return { name, email, password };
+  return { name, email, password, mobile };
 }
 
 export function validateLoginInput(input: { email?: string; password?: string }) {
@@ -41,13 +48,13 @@ export function validateProfileUpdateInput(input: {
 }) {
   const name = input.name?.trim() ?? "";
   const email = normalizeEmail(input.email ?? "");
-  const mobile = (input.mobile ?? "").replace(/\D/g, "");
+  const mobile = normalizeMobile(input.mobile ?? "");
   const password = input.password ?? "";
 
   if (name.length < 2) return { error: "Enter your name." };
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email." };
-  if (mobile && (mobile.length < 10 || mobile.length > 15)) {
-    return { error: "Enter a valid mobile number." };
+  if (mobile && !/^[6-9]\d{9}$/.test(mobile)) {
+    return { error: "Enter a 10-digit Indian mobile number." };
   }
   if (password && password.length < 8) {
     return { error: "Password must be at least 8 characters." };

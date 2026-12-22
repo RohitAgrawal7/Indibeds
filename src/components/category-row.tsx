@@ -119,7 +119,7 @@ export default function ShopByCollection({
           <p className="eyebrow">Our products</p>
           <h2 className="shop-by-product__title">Shop by product</h2>
           <p className="shop-by-product__lede">
-            Hover a line to see another look — then open the room.
+            Open a line to shop that room.
           </p>
         </motion.header>
 

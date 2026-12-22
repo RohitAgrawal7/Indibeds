@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { Crumbs } from "@/components/blocks";
+import { getPageBanner } from "@/backend/banners";
+import { AccountHero } from "@/components/account-hero";
 import { OrderHistory } from "@/components/order-history";
 import { getCustomer } from "@/lib/customer-session";
 
@@ -22,15 +23,12 @@ async function OrdersScreen() {
   const session = await getCustomer();
   if (!session) redirect("/login?next=/account/orders");
 
+  const banner = await getPageBanner("orders");
+
   return (
-    <article className="page-stack">
-      <Crumbs items={[{ href: "/account", label: "Account" }, { label: "Order history" }]} />
-      <header className="page-hero wrap">
-        <p className="eyebrow">Account</p>
-        <h1>Order history</h1>
-        <p className="lede">Orders saved after checkout and payment.</p>
-      </header>
-      <div className="wrap section">
+    <article className="page-stack account-page">
+      <AccountHero banner={banner} current="orders" />
+      <div className="wrap account-page__body">
         <OrderHistory />
       </div>
     </article>

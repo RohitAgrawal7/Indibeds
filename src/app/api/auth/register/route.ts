@@ -8,6 +8,7 @@ export async function POST(request: NextRequest) {
     name?: string;
     email?: string;
     password?: string;
+    mobile?: string;
   } | null;
 
   const parsed = validateRegisterInput(body ?? {});
@@ -21,6 +22,7 @@ export async function POST(request: NextRequest) {
     p_name: parsed.name,
     p_email: parsed.email,
     p_password_hash: passwordHash,
+    p_mobile: parsed.mobile,
   });
 
   if (error) {

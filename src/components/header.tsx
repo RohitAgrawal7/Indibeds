@@ -36,6 +36,7 @@ import {
   IconSun,
   IconUser,
 } from "@/components/icons";
+import { PRODUCT_LINES } from "@/lib/product-lines";
 import { toggleTheme, useStore } from "@/components/store";
 import { useWishlist } from "@/lib/wishlist";
 import { cn } from "@/lib/cn";
@@ -64,10 +65,12 @@ function CollectionItem({
   item,
   onNavigate,
   className,
+  detail,
 }: {
   item: NavLink;
   onNavigate?: () => void;
   className?: string;
+  detail?: string;
 }) {
   const Icon = item.icon ? collectionIcons[item.icon] : null;
   return (
@@ -83,7 +86,10 @@ function CollectionItem({
             <Icon className="nav-mega__glyph" />
           </span>
         ) : null}
-        <span className="nav-mega__label">{item.label}</span>
+        <span className="nav-mega__copy">
+          <span className="nav-mega__label">{item.label}</span>
+          {detail ? <span className="nav-mega__detail">{detail}</span> : null}
+        </span>
         {item.tag ? <NavTag kind={item.tag} /> : null}
       </span>
     </Link>
@@ -580,7 +586,7 @@ export function Header() {
 
       {menuOpen && (
         <nav
-          className="fixed inset-0 z-60 grid content-start overflow-auto bg-paper px-5 pb-12 pt-2 xl:hidden"
+          className="mobile-shop fixed inset-0 z-60 grid content-start overflow-auto bg-paper px-5 pb-12 pt-2 xl:hidden"
           aria-label="Mobile"
         >
           <div className="flex min-h-14 items-center justify-between font-display text-[1.35rem]">
@@ -608,6 +614,7 @@ export function Header() {
                   key={item.href}
                   item={item}
                   className="nav-mega__link--mobile"
+                  detail={PRODUCT_LINES.find((line) => line.href === item.href)?.blurb}
                   onNavigate={() => setMenuOpen(false)}
                 />
               ))}
